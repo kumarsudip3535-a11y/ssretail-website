@@ -6,22 +6,28 @@ import * as createOrder from './functions/api/create-order.js';
 import * as verifyPayment from './functions/api/verify-payment.js';
 import * as waOnboard from './functions/api/wa-onboard.js';
 import * as waClients from './functions/api/wa-clients.js';
+import * as webhook from './functions/api/webhook.js';
+import { leads as waLeads, config as waConfig } from './functions/api/wa-admin.js';
 
 const routes = {
   '/api/create-order': createOrder,
   '/api/verify-payment': verifyPayment,
   '/api/wa-onboard': waOnboard,
-  '/api/wa-clients': waClients
+  '/api/wa-clients': waClients,
+  '/webhook': webhook,
+  '/api/webhook': webhook,
+  '/api/wa-leads': waLeads,
+  '/api/wa-config': waConfig
 };
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
     const path = url.pathname.replace(/\/+$/, '') || '/';
 
     const route = routes[path];
     if (route) {
-      return request.method === 'POST' && route.onRequestPost ? route.onRequestPost({ request, env }) : route.onRequest({ request, env });
+      return request.method === 'POST' && route.onRequestPost ? route.onRequestPost({ request, env, ctx }) : route.onRequest({ request, env, ctx });
     }
 
     // ssretailservices.in/png → PNG Connect web application

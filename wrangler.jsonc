@@ -11,6 +11,7 @@
     "html_handling": "auto-trailing-slash"
   },
   "kv_namespaces": [{ "binding": "CLIENTS" }],
+  "d1_databases": [{ "binding": "DB", "database_name": "ssretail-bot" }],
   "keep_vars": true,
   "observability": { "enabled": true }
 }

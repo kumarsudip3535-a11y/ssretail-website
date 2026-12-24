@@ -21,3 +21,10 @@ Paid bookings appear in Razorpay Dashboard → Transactions → Orders, with cus
 - `functions/api/wa-onboard.js` – swaps the signup code for the client's business token, subscribes the app to their WhatsApp account, registers new numbers / starts Coexistence sync, saves the client in KV `CLIENTS`.
 - `functions/api/wa-clients.js` – `/api/wa-clients?key=ADMIN_KEY` lists connected clients (no tokens).
 - Worker secrets needed: `META_APP_SECRET` (Meta app → App settings → Basic → App secret), `ADMIN_KEY` (any long password you choose).
+
+## WhatsApp bot (runs on this Worker, free)
+- Meta callback URL: `https://ssretailservices.in/webhook` (verify token = secret `WA_VERIFY_TOKEN`).
+- `functions/api/webhook.js` → `functions/bot/flow.js`: welcome → questions (lists/buttons/text) → lead saved (D1 `DB`) + Google Sheet → Gemini answers free questions. Owner replies from the WhatsApp Business app pause the bot for that customer for 12 h.
+- Bot settings: `functions/bot/configs.js` (SS Retail default). Client numbers use their own settings from KV `config:<phone_number_id>` (`/api/wa-config`), else a generic flow.
+- Leads: `/api/wa-leads?key=ADMIN_KEY`. Google Sheet: `google-sheet-apps-script.gs`.
+- Secrets: `WA_VERIFY_TOKEN`, `WA_TOKEN` (permanent token for SS Retail's own number), `WA_PHONE_ID`, `GEMINI_API_KEY`, `META_APP_SECRET`, `ADMIN_KEY`, optional `SHEET_WEBHOOK_URL`.
