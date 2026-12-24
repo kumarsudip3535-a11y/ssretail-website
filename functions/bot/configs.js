@@ -20,7 +20,7 @@ export const DEFAULT_CONFIG = {
   ],
   hot: ['Emergency (today)'],
   warm: ['This week'],
-  done: 'Thank you {name} ✅\nYour request for *{service}* at {location} is noted ({urgency}).\nOur engineer will call you on this number shortly.\n\nYou can also book with a ₹500 advance here: https://ssretailservices.in/book',
+  done: 'Thank you {name} ✅\nYour request for *{service}* at {location} is noted. Priority: {urgency}.\nOur engineer will call you on this number shortly.\n\nYou can also book with a ₹500 advance here: https://ssretailservices.in/book',
   about: `SS Retail Services is a civil, electrical and mechanical repair and maintenance contractor based in Chas/Bokaro, Jharkhand, India.
 Services: canopy and yard/hoarding light repair, canopy false ceiling repair, electrical panel work, civil and painting work, DG set, pump and mechanical maintenance.
 Customers: fuel stations, industrial plants, commercial buildings, hotels, hospitals, government/PSU sites.
