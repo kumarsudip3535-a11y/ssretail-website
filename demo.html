@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WhatsApp Bot Demo — SS Retail Services</title>
+<meta name="description" content="Try a WhatsApp bot for your business: instant replies, bookings and leads, 24x7.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hind:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: friendly local shopkeeper talk, confident and simple.
+IDEA: the page is a real WhatsApp chat the visitor plays with.
+PICTURE: a phone with a live chat, and the lead slip the owner receives.
+COLOUR and TYPE: WhatsApp teal and green, chat-wallpaper beige; Plus Jakarta Sans titles, Hind body.
+LAYOUT: title + business chips, then phone and owner slip side by side; stack on mobile.
+*/
+:root{color-scheme:light dark;
+--bg:light-dark(#f6f3ec,#0d1417);--ink:light-dark(#13201d,#e9efed);--mute:light-dark(#5a6a66,#9fb0ab);
+--teal:#075e54;--green:#25d366;--wall:light-dark(#efeae2,#0b141a);--in:light-dark(#ffffff,#202c33);
+--out:light-dark(#d9fdd3,#005c4b);--card:light-dark(#ffffff,#162127);--line:light-dark(#e3ddd2,#26343b);--hot:#e8531f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Hind,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Plus Jakarta Sans",system-ui,sans-serif;margin:0;text-wrap:balance}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+.top{background:var(--teal);color:#fff}
+.top h1{font-size:clamp(30px,5vw,48px);line-height:1.05;font-weight:800;max-width:20ch}
+.top p{max-width:60ch;margin:12px 0 20px;color:#d7f3ec}
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.chip{font:600 16px Hind,sans-serif;min-height:44px;padding:8px 18px;border-radius:999px;border:2px solid #ffffff55;background:transparent;color:#fff;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--green);border-color:var(--green);color:#06302a}
+.chip:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid #ffd54a;outline-offset:2px}
+.stage{display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:start;justify-content:center}
+.phone{background:#111;border-radius:36px;padding:10px;box-shadow:0 24px 60px -20px #0006}
+.screen{border-radius:28px;overflow:hidden;display:flex;flex-direction:column;height:min(640px,78vh);background:var(--wall)}
+.head{background:var(--teal);color:#fff;display:flex;gap:12px;align-items:center;padding:12px 14px}
+.av{width:40px;height:40px;border-radius:50%;background:var(--green);color:#06302a;display:grid;place-items:center;font:800 18px "Plus Jakarta Sans",sans-serif;flex:none}
+.head b{display:block;font-size:16px;line-height:1.2}.head small{font-size:13px;color:#cfeee6}
+.chat{flex:1;overflow-y:auto;padding:14px 12px;display:flex;flex-direction:column;gap:6px;
+background-image:radial-gradient(light-dark(#00000010,#ffffff08) 1px,transparent 1.5px);background-size:18px 18px}
+.msg{max-width:82%;padding:7px 10px 5px;border-radius:10px;font-size:16px;line-height:1.4;box-shadow:0 1px 1px #0002;white-space:pre-line;animation:pop .22s ease-out}
+.msg time{display:block;text-align:right;font-size:11px;color:var(--mute);margin-top:2px}
+.bot{align-self:flex-start;background:var(--in);border-top-left-radius:2px}
+.me{align-self:flex-end;background:var(--out);border-top-right-radius:2px}
+.typing{align-self:flex-start;background:var(--in);border-radius:10px;padding:10px 14px;display:flex;gap:4px}
+.typing i{width:7px;height:7px;border-radius:50%;background:var(--mute);animation:bl 1s infinite}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+.opts{display:flex;flex-wrap:wrap;gap:6px;align-self:stretch;margin-top:2px}
+.opt{flex:1 1 45%;min-height:44px;border:0;border-radius:10px;background:var(--in);color:#0a7cff;font:600 15px Hind,sans-serif;cursor:pointer;box-shadow:0 1px 1px #0002}
+:root:not([data-theme=light]) .opt{color:light-dark(#0a7cff,#53bdeb)}
+.bar{display:flex;gap:8px;padding:8px;background:light-dark(#f0f2f5,#1f2c33)}
+.bar input{flex:1;font:16px Hind,sans-serif;min-height:44px;border:0;border-radius:22px;padding:0 16px;background:var(--in);color:var(--ink)}
+.bar button{width:44px;height:44px;border-radius:50%;border:0;background:var(--teal);color:#fff;cursor:pointer;flex:none}
+.bar input:disabled{opacity:.6}
+.side h2{font-size:clamp(24px,3vw,32px);line-height:1.1}
+.side>p{color:var(--mute);margin:8px 0 18px}
+.slip{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px;box-shadow:0 10px 30px -18px #0005}
+.slip header{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.slip h3{font-size:18px}
+.tag{font:700 13px "Plus Jakarta Sans",sans-serif;padding:4px 12px;border-radius:999px;background:var(--line);color:var(--mute);white-space:nowrap}
+.tag.hot{background:var(--hot);color:#fff}.tag.warm{background:#f5b82e;color:#3a2500}
+.slip dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 16px;margin:0}
+.slip dt{color:var(--mute);font-size:15px}.slip dd{margin:0;font-weight:600;overflow-wrap:anywhere}
+.slip dd.empty{color:var(--line);font-weight:400}
+.sheet{margin-top:14px;font-size:14px;color:var(--mute);display:flex;gap:8px;align-items:center}
+.sheet span{width:10px;height:10px;border-radius:2px;background:#1e8e3e;flex:none}
+.reset{margin-top:14px;min-height:44px;padding:0 18px;border-radius:10px;border:2px solid var(--teal);background:transparent;color:var(--ink);font:600 15px Hind,sans-serif;cursor:pointer}
+.feat{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:clamp(16px,3vw,32px)}
+.feat h3{font-size:19px;margin-bottom:4px}.feat p{margin:0;color:var(--mute)}
+.feat .n{font:800 32px "Plus Jakarta Sans",sans-serif;color:var(--teal)}
+:root:not([data-theme=light]) .feat .n{color:light-dark(var(--teal),var(--green))}
+.end{background:var(--green);color:#06302a}
+.end h2{font-size:clamp(26px,4vw,40px);line-height:1.08;max-width:22ch}
+.end p{margin:10px 0 0;max-width:58ch}
+.note{font-size:13px;color:var(--mute);margin-top:10px}
+.ctas{display:flex;flex-wrap:wrap;gap:12px;margin-top:18px}.btn{display:inline-flex;align-items:center;min-height:48px;padding:0 20px;border-radius:12px;font:700 16px "Plus Jakarta Sans",sans-serif;text-decoration:none;background:#fff;color:#06302a}.btn.dark{background:#075e54;color:#fff}
+@keyframes pop{from{transform:translateY(6px);opacity:0}}
+@keyframes bl{50%{opacity:.25}}
+@media(prefers-reduced-motion:reduce){.msg,.typing i{animation:none}}
+@media(max-width:760px){.stage{grid-template-columns:minmax(0,1fr)}.phone{max-width:430px;width:100%;margin:0 auto}}
+</style>
+</head>
+<body>
+<section class="band top">
+  <div class="wrap">
+    <h1>Your customers get a reply in 2 seconds, even at midnight</h1>
+    <p>This is a working demo of a WhatsApp bot. Pick a business like yours, then chat with it as if you were a customer. Watch the right side to see what the owner gets.</p>
+    <div class="chips" id="chips" role="group" aria-label="Choose a business"></div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap stage">
+    <div class="phone">
+      <div class="screen">
+        <div class="head"><div class="av" id="av">S</div><div><b id="bname">Business</b><small id="bstatus">online</small></div></div>
+        <div class="chat" id="chat" aria-live="polite"></div>
+        <form class="bar" id="bar">
+          <input id="inp" placeholder="Type a message" autocomplete="off" disabled aria-label="Message">
+          <button aria-label="Send"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M3 20.5 21 12 3 3.5l.01 6.6L15 12 3.01 13.9z"/></svg></button>
+        </form>
+      </div>
+    </div>
+    <div class="side">
+      <h2>What the owner gets</h2>
+      <p>Every enquiry lands on the owner's WhatsApp and in a Google Sheet. Nobody gets missed.</p>
+      <div class="slip">
+        <header><h3>New lead</h3><span class="tag" id="tag">Waiting</span></header>
+        <dl id="lead"></dl>
+        <div class="sheet"><span></span>Saved to Google Sheet automatically</div>
+      </div>
+      <button class="reset" id="reset">Start chat again</button>
+      <p class="note">Demo with sample businesses. Your bot uses your shop's name, prices and timings.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap feat">
+    <div><div class="n">24×7</div><h3>Never miss a customer</h3><p>Replies at night, on Sundays and when you're busy at the counter.</p></div>
+    <div><div class="n">0</div><h3>Lost enquiries</h3><p>Every name and phone number is saved in a Google Sheet you can open any time.</p></div>
+    <div><div class="n">Hot</div><h3>Know who's serious</h3><p>The bot marks urgent buyers so you call them first.</p></div>
+    <div><div class="n">हिंदी</div><h3>Speaks like your customers</h3><p>Hindi, English or a mix, with your own prices, timings and offers.</p></div>
+  </div>
+</section>
+
+<section class="band end">
+  <div class="wrap">
+    <h2>Want this bot on your business number?</h2>
+    <p>Try our real, live bot on WhatsApp right now, or message Sudeep to get it for your business. Setup takes 2–3 days and you keep using your same WhatsApp number.</p>
+    <div class="ctas">
+      <a class="btn dark" href="https://wa.me/919189356351?text=hi">Try the live bot on WhatsApp</a>
+      <a class="btn" href="https://wa.me/919905719715?text=Hi%20Sudeep%2C%20I%20want%20a%20WhatsApp%20bot%20for%20my%20business">Get it for my business</a>
+    </div>
+    <p class="note" style="color:#06302a">Sudeep · SS Retail Services, Bokaro · +91 99057 19715</p>
+  </div>
+</section>
+
+<script>
+{
+const B=[
+ {id:'clinic',label:'Clinic',name:'Sharma Clinic, Chas',av:'S',fields:['Service','Day','Name','Phone'],
+  steps:[
+   {say:'Namaste 🙏 Welcome to Sharma Clinic.\nHow can I help you today?',key:'Service',opts:[
+     {t:'Book appointment',v:'Appointment'},{t:'Clinic timings',reply:'We are open Mon–Sat, 9 AM–1 PM and 5–9 PM. Sunday 10 AM–12 PM.',again:1},
+     {t:'Doctor fees',reply:'Consultation fee is ₹300. Follow-up within 7 days is free.',again:1},{t:'Blood test',v:'Blood test'}]},
+   {say:'Which day would you like to come?',key:'Day',opts:[{t:'Today',v:'Today',hot:1},{t:'Tomorrow',v:'Tomorrow'},{t:'This week',v:'This week'}]},
+   {say:'Please type your name.',key:'Name',input:'name'},
+   {say:'And your 10-digit mobile number?',key:'Phone',input:'phone'},
+   {done:d=>`Thank you ${d.Name} ✅\nYour ${d.Service.toLowerCase()} request for ${d.Day.toLowerCase()} is received. Our staff will call you on ${d.Phone} to confirm the time.`}]},
+ {id:'food',label:'Restaurant',name:'Spice Route Kitchen',av:'R',fields:['Order','Mode','Name','Phone'],
+  steps:[
+   {say:'Hi! 😋 Spice Route Kitchen here.\nWhat would you like today?',key:'Order',opts:[
+     {t:'Chicken biryani',v:'Chicken biryani'},{t:'Veg thali',v:'Veg thali'},{t:"Today's menu",reply:'Today: Chicken biryani ₹220, Mutton biryani ₹320, Veg thali ₹150, Paneer butter masala ₹180.',again:1},{t:'Party order',v:'Party order (bulk)',hot:1}]},
+   {say:'Delivery or pickup?',key:'Mode',opts:[{t:'Home delivery',v:'Delivery',hot:1},{t:'Pickup',v:'Pickup'}]},
+   {say:'Your name, please?',key:'Name',input:'name'},
+   {say:'Mobile number for the order?',key:'Phone',input:'phone'},
+   {done:d=>`Order noted, ${d.Name} 🙌\n${d.Order} · ${d.Mode}\nWe'll call ${d.Phone} in a few minutes to confirm the address and payment.`}]},
+ {id:'coach',label:'Coaching centre',name:'Bright Future Classes',av:'B',fields:['Class','Batch','Name','Phone'],
+  steps:[
+   {say:'Hello! Welcome to Bright Future Classes 📚\nWhich class is the admission for?',key:'Class',opts:[
+     {t:'Class 6–8',v:'Class 6–8'},{t:'Class 9–10',v:'Class 9–10'},{t:'Class 11–12',v:'Class 11–12',hot:1},{t:'Fees',reply:'Fees start at ₹1,200/month. The first 2 classes are a free demo.',again:1}]},
+   {say:'Which batch time suits you?',key:'Batch',opts:[{t:'Morning',v:'Morning'},{t:'Evening',v:'Evening'},{t:'Free demo first',v:'Free demo',hot:1}]},
+   {say:"Student's name?",key:'Name',input:'name'},
+   {say:"Parent's mobile number?",key:'Phone',input:'phone'},
+   {done:d=>`Great, ${d.Name} 🎉\n${d.Class}, ${d.Batch.toLowerCase()} batch.\nOur counsellor will call ${d.Phone} today to fix the date.`}]},
+ {id:'shop',label:'Hardware shop',name:'Maa Tara Hardware',av:'M',fields:['Need','Delivery','Name','Phone'],
+  steps:[
+   {say:'Namaskar! Maa Tara Hardware 🛠️\nWhat are you looking for?',key:'Need',opts:[
+     {t:'Cement',v:'Cement'},{t:'Paint',v:'Paint'},{t:'Plumbing items',v:'Plumbing items'},{t:'Electrical items',v:'Electrical items'}]},
+   {say:'Do you need delivery to site?',key:'Delivery',opts:[{t:'Yes, deliver',v:'Site delivery',hot:1},{t:'I will collect',v:'Self pickup'},{t:'Just want price',v:'Price enquiry'}]},
+   {say:'Your name?',key:'Name',input:'name'},
+   {say:'Mobile number, so we can send the best rate?',key:'Phone',input:'phone'},
+   {done:d=>`Thanks ${d.Name} 👍\nWe'll WhatsApp today's ${d.Need.toLowerCase()} rate to ${d.Phone} within 10 minutes.`}]}
+];
+const $=id=>document.getElementById(id);
+const chat=$('chat'),inp=$('inp');
+let biz=B[0],step=0,data={},hot=false,run=0,waiting=null;
+const now=()=>new Date().toLocaleTimeString([], {hour:'numeric',minute:'2-digit'});
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function chips(){$('chips').innerHTML=B.map(b=>`<button class="chip" data-id="${b.id}" aria-pressed="${b===biz}">${b.label}</button>`).join('')}
+function slip(){
+  $('lead').innerHTML=['Business',...biz.fields].map(f=>{const v=f==='Business'?biz.name:data[f];
+    return `<dt>${f}</dt><dd class="${v?'':'empty'}">${v?esc(v):'—'}</dd>`}).join('');
+  const t=$('tag'),done=biz.fields.every(f=>data[f]);
+  t.className='tag'+(done?(hot?' hot':' warm'):'');t.textContent=done?(hot?'🔥 Hot – call now':'Warm lead'):'Waiting';
+}
+function add(cls,html){const m=document.createElement('div');m.className='msg '+cls;m.innerHTML=html+`<time>${now()}</time>`;chat.appendChild(m);chat.scrollTop=chat.scrollHeight}
+function botSay(text,then){
+  const r=run,t=document.createElement('div');t.className='typing';t.innerHTML='<i></i><i></i><i></i>';chat.appendChild(t);chat.scrollTop=chat.scrollHeight;
+  $('bstatus').textContent='typing…';
+  setTimeout(()=>{if(r!==run)return;t.remove();$('bstatus').textContent='online';add('bot',esc(text));then&&then()},650);
+}
+function ask(){
+  const s=biz.steps[step];
+  if(s.done){inp.disabled=true;waiting=null;botSay(s.done(data));return}
+  botSay(s.say,()=>{
+    if(s.opts){const o=document.createElement('div');o.className='opts';
+      o.innerHTML=s.opts.map((x,i)=>`<button class="opt" data-i="${i}">${esc(x.t)}</button>`).join('');
+      chat.appendChild(o);chat.scrollTop=chat.scrollHeight;inp.disabled=true;waiting=null}
+    else{waiting=s.input;inp.disabled=false;inp.inputMode=s.input==='phone'?'numeric':'text';inp.placeholder=s.input==='phone'?'10-digit mobile number':'Type your name';inp.focus({preventScroll:true})}
+  });
+}
+function pick(i,el){
+  const s=biz.steps[step],x=s.opts[i];el.closest('.opts').remove();add('me',esc(x.t));
+  if(x.reply){botSay(x.reply,()=>{if(x.again){botSay('Anything else I can help with?',()=>{const o=document.createElement('div');o.className='opts';
+      o.innerHTML=s.opts.map((y,j)=>`<button class="opt" data-i="${j}">${esc(y.t)}</button>`).join('');chat.appendChild(o);chat.scrollTop=chat.scrollHeight})}});return}
+  data[s.key]=x.v;if(x.hot)hot=true;slip();step++;ask();
+}
+function start(){run++;step=0;data={};hot=false;waiting=null;chat.innerHTML='';inp.value='';inp.disabled=true;
+  $('bname').textContent=biz.name;$('av').textContent=biz.av;chips();slip();ask()}
+$('chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;biz=B.find(x=>x.id===b.dataset.id);start()});
+chat.addEventListener('click',e=>{const b=e.target.closest('.opt');if(b)pick(+b.dataset.i,b)});
+$('bar').addEventListener('submit',e=>{e.preventDefault();if(!waiting)return;const v=inp.value.trim();if(!v)return;
+  const s=biz.steps[step];add('me',esc(v));inp.value='';
+  if(waiting==='phone'){const d=v.replace(/\D/g,'').slice(-10);
+    if(d.length!==10||!/^[6-9]/.test(d)){botSay('Please send a valid 10-digit mobile number 🙏');return}
+    data[s.key]='+91 '+d.slice(0,5)+' '+d.slice(5)}
+  else data[s.key]=v.slice(0,40);
+  slip();step++;ask()});
+$('reset').addEventListener('click',start);
+start();
+}
+</script>
+</body>
+</html>
