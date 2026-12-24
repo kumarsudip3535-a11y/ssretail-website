@@ -10,6 +10,7 @@
     "binding": "ASSETS",
     "html_handling": "auto-trailing-slash"
   },
+  "kv_namespaces": [{ "binding": "CLIENTS" }],
   "keep_vars": true,
   "observability": { "enabled": true }
 }

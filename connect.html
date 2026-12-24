@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Connect your WhatsApp — SS Retail Services</title>
+<meta name="description" content="Connect your business WhatsApp number to the SS Retail Services WhatsApp bot in about 2 minutes.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0B0D1C">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Figtree:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Connect page: same night + sodium-orange look as the rest of ssretailservices.in.
+   One calm column: what happens, optional details, two big choices, live status. */
+:root{--night:#0B0D1C;--sheet:rgba(17,20,40,.9);--edge:rgba(255,255,255,.12);--paper:#F3EFEA;--soft:#D6D3E2;--haze:#A7A9C2;--sodium:#FF8A3D;--sodium-ink:#231004;--volt:#7DF3FF;--ok:#4BE38A;--bad:#FF6B6B;
+--f-display:"Bricolage Grotesque","Arial Black",system-ui,sans-serif;--f-body:"Figtree",system-ui,-apple-system,"Segoe UI",sans-serif;--f-mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace}
+*{box-sizing:border-box;min-width:0}html,body{margin:0}
+body{background:radial-gradient(ellipse at 70% -10%,#3a2448 0%,#141633 45%,var(--night) 80%) fixed;color:var(--paper);font-family:var(--f-body);font-size:16.5px;line-height:1.6;-webkit-font-smoothing:antialiased;
+padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+a{color:var(--volt)}:focus-visible{outline:2px solid var(--volt);outline-offset:3px;border-radius:8px}
+.gut{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.bar{max-width:760px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:16px}
+.logo{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--paper)}
+.logo i{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-style:normal;font-family:var(--f-display);font-weight:800;font-size:17px;color:var(--sodium-ink);background:linear-gradient(180deg,#FFAA5A,#E8641E)}
+.logo span{font-family:var(--f-display);font-weight:700;font-size:16px;line-height:1.05}.logo small{display:block;font-family:var(--f-mono);font-weight:400;font-size:10px;letter-spacing:.22em;color:var(--haze)}
+main{max-width:760px;margin:0 auto;padding-block:28px 56px}
+.eyebrow{font-family:var(--f-mono);font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--volt)}
+h1{font-family:var(--f-display);font-weight:800;font-size:clamp(32px,6vw,50px);line-height:1.02;letter-spacing:-.03em;margin:10px 0 12px;text-wrap:balance}
+.lede{color:var(--soft);font-size:18px;margin:0 0 24px;max-width:60ch}
+.card{background:var(--sheet);border:1px solid var(--edge);border-radius:20px;padding:clamp(18px,3.5vw,28px);margin-bottom:18px}
+h2{font-family:var(--f-display);font-size:21px;margin:0 0 12px}
+ol.steps{margin:0;padding-left:22px;color:var(--soft)}ol.steps li{margin:6px 0}ol.steps b{color:var(--paper)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+label{display:block;font-size:14px;font-weight:600;color:var(--soft);margin-bottom:6px}
+input{width:100%;min-height:46px;border-radius:12px;border:1px solid var(--edge);background:rgba(255,255,255,.06);color:var(--paper);font:16px var(--f-body);padding:0 14px}
+.hint{font-size:13.5px;color:var(--haze);margin:10px 0 0}
+.choices{display:grid;gap:12px}
+.choice{display:flex;gap:14px;align-items:flex-start;text-align:left;width:100%;border-radius:16px;border:1px solid var(--edge);background:rgba(255,255,255,.04);color:var(--paper);padding:16px 18px;cursor:pointer;font:inherit}
+.choice:hover{border-color:var(--sodium)}
+.choice.primary{background:var(--sodium);border-color:var(--sodium);color:var(--sodium-ink)}
+.choice.primary:hover{background:#FFA25E}
+.choice b{display:block;font-family:var(--f-display);font-size:18px;line-height:1.2}
+.choice span{display:block;font-size:14.5px;opacity:.85;margin-top:3px}
+.choice .ic{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:rgba(0,0,0,.18)}
+.choice:disabled{opacity:.55;cursor:wait}
+#status{display:none;border-radius:14px;padding:14px 16px;margin-top:16px;font-size:15.5px}
+#status.wait{display:block;background:rgba(125,243,255,.1);border:1px solid rgba(125,243,255,.35)}
+#status.ok{display:block;background:rgba(75,227,138,.12);border:1px solid rgba(75,227,138,.45)}
+#status.err{display:block;background:rgba(255,107,107,.12);border:1px solid rgba(255,107,107,.45)}
+.small{font-size:14px;color:var(--haze)}
+footer{max-width:760px;margin:0 auto;padding-block:0 32px;font-size:13.5px;color:var(--haze)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="gut"><div class="bar">
+  <a class="logo" href="/"><i>SS</i><span>SS Retail<small>SERVICES</small></span></a>
+  <a href="/contact" class="small">Need help?</a>
+</div></header>
+
+<main class="gut">
+  <div class="eyebrow">WhatsApp bot setup</div>
+  <h1>Connect your WhatsApp in 2 minutes</h1>
+  <p class="lede">Link your business WhatsApp number to the SS Retail WhatsApp bot. Your customers keep messaging the same number, and the bot replies for you 24×7.</p>
+
+  <section class="card">
+    <h2>What will happen</h2>
+    <ol class="steps">
+      <li>A <b>Facebook window</b> opens. Log in with the Facebook account that manages your business.</li>
+      <li>Pick or create your <b>business portfolio</b> and confirm your business details.</li>
+      <li>Choose your <b>WhatsApp number</b>. If you use the WhatsApp Business app, scan the code shown, using the app on your phone.</li>
+      <li>Click <b>Finish</b>. Your bot is connected. We'll call you to set up replies and prices.</li>
+    </ol>
+  </section>
+
+  <section class="card">
+    <h2>Your details <span class="small">(optional, helps us find you)</span></h2>
+    <div class="grid">
+      <div><label for="bn">Business name</label><input id="bn" autocomplete="organization" placeholder="e.g. Spice Route Kitchen"></div>
+      <div><label for="cn">Your name</label><input id="cn" autocomplete="name"></div>
+      <div><label for="cp">Mobile number</label><input id="cp" inputmode="tel" autocomplete="tel" placeholder="10-digit mobile"></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Which number are you connecting?</h2>
+    <div class="choices">
+      <button class="choice primary" id="btnExisting" type="button">
+        <span class="ic" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Z"/></svg></span>
+        <span><b>My number is on the WhatsApp Business app</b><span>Keep using the app on your phone. The bot works on the same number. Your chats stay.</span></span>
+      </button>
+      <button class="choice" id="btnNew" type="button">
+        <span class="ic" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M19 11h-6V5h-2v6H5v2h6v6h2v-6h6z"/></svg></span>
+        <span><b>A new number, not on WhatsApp yet</b><span>For a fresh SIM used only for the bot. It won't work in the WhatsApp app afterwards.</span></span>
+      </button>
+    </div>
+    <p class="hint">Using normal (personal) WhatsApp on your business number? First switch it to the free <b>WhatsApp Business</b> app (your chats move with you), then choose the first option.</p>
+    <div id="status" role="status" aria-live="polite"></div>
+  </section>
+
+  <p class="small">After connecting, Meta may ask you to add a payment method in WhatsApp Manager. Meta bills you directly for business-started messages; replies to customers who message you first are mostly free.</p>
+</main>
+
+<footer class="gut">© SS Retail Services · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a></footer>
+
+<script>
+{
+  const APP_ID = '1550545380188060';
+  const CONFIG_ID = '1744083160667059';
+  const $ = (id) => document.getElementById(id);
+  const statusEl = $('status');
+  const buttons = [$('btnExisting'), $('btnNew')];
+  let session = null;      // session info posted by the Facebook popup
+  let mode = 'existing';
+  let sdkReady = false;
+
+  const show = (cls, html) => { statusEl.className = cls; statusEl.innerHTML = html; };
+  const busy = (on) => buttons.forEach((b) => { b.disabled = on; });
+  const esc = (s) => String(s || '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+  window.fbAsyncInit = function () {
+    FB.init({ appId: APP_ID, autoLogAppEvents: true, xfbml: true, version: 'v25.0' });
+    sdkReady = true;
+  };
+
+  // Session info from Embedded Signup (WhatsApp account + phone number IDs, or where the user stopped)
+  window.addEventListener('message', (event) => {
+    if (!/(^|\.)facebook\.com$/.test(new URL(event.origin).hostname)) return;
+    let d; try { d = JSON.parse(event.data); } catch (e) { return; }
+    if (!d || d.type !== 'WA_EMBEDDED_SIGNUP') return;
+    if (String(d.event || '').startsWith('FINISH')) session = { event: d.event, ...(d.data || {}) };
+    else if (d.event === 'CANCEL') {
+      session = null;
+      const err = d.data && d.data.error_message;
+      show('err', err ? 'Facebook reported a problem: ' + esc(err) : 'Signup was closed before finishing. You can try again any time.');
+      busy(false);
+    }
+  });
+
+  async function finish(code) {
+    // The code expires in about 30 seconds: wait briefly for the session message, then send.
+    for (let i = 0; i < 12 && !session; i++) await new Promise((r) => setTimeout(r, 200));
+    const s = session || {};
+    show('wait', 'Connecting your number to the bot…');
+    try {
+      const r = await fetch('/api/wa-onboard', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          code, mode, event: s.event || '', waba_id: s.waba_id || '', phone_number_id: s.phone_number_id || '', business_id: s.business_id || '',
+          business_name: $('bn').value, contact_name: $('cn').value, contact_phone: $('cp').value
+        })
+      });
+      const out = await r.json().catch(() => ({}));
+      if (!r.ok || !out.ok) throw new Error(out.error || 'Something went wrong. Please try again.');
+      const num = out.display_phone_number ? ' <b>' + esc(out.display_phone_number) + '</b>' : '';
+      const name = out.verified_name ? ' (' + esc(out.verified_name) + ')' : '';
+      show('ok', '✅ Connected! Your number' + num + name + ' is now linked to the SS Retail bot. We will call you shortly to set up your replies, menu and prices.');
+    } catch (e) {
+      show('err', esc(e.message) + ' If it keeps failing, WhatsApp us on +91 99057 19715.');
+    } finally { busy(false); }
+  }
+
+  function launch(which) {
+    if (!sdkReady || typeof FB === 'undefined') { show('err', 'Facebook is still loading, or is blocked by your browser. Wait a few seconds and try again.'); return; }
+    mode = which; session = null; busy(true);
+    show('wait', 'A Facebook window is open. Finish the steps there. If nothing opened, allow pop-ups for this site.');
+    const extras = { setup: {}, sessionInfoVersion: '3' };
+    if (which === 'existing') extras.featureType = 'whatsapp_business_app_onboarding';
+    FB.login(function (response) {
+      const code = response && response.authResponse && response.authResponse.code;
+      if (code) finish(code);
+      else { if (!statusEl.classList.contains('err')) show('err', 'Signup was closed before finishing. You can try again any time.'); busy(false); }
+    }, { config_id: CONFIG_ID, response_type: 'code', override_default_response_type: true, extras });
+  }
+
+  $('btnExisting').addEventListener('click', () => launch('existing'));
+  $('btnNew').addEventListener('click', () => launch('new'));
+}
+</script>
+<script async defer crossorigin="anonymous" src="https://connect.facebook.net/en_US/sdk.js"></script>
+</body>
+</html>

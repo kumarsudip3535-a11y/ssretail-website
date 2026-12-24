@@ -4,10 +4,14 @@
 // Razorpay keys are Worker *secrets* (RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET) — never put them in this repo.
 import * as createOrder from './functions/api/create-order.js';
 import * as verifyPayment from './functions/api/verify-payment.js';
+import * as waOnboard from './functions/api/wa-onboard.js';
+import * as waClients from './functions/api/wa-clients.js';
 
 const routes = {
   '/api/create-order': createOrder,
-  '/api/verify-payment': verifyPayment
+  '/api/verify-payment': verifyPayment,
+  '/api/wa-onboard': waOnboard,
+  '/api/wa-clients': waClients
 };
 
 export default {
@@ -17,7 +21,7 @@ export default {
 
     const route = routes[path];
     if (route) {
-      return request.method === 'POST' ? route.onRequestPost({ request, env }) : route.onRequest({ request, env });
+      return request.method === 'POST' && route.onRequestPost ? route.onRequestPost({ request, env }) : route.onRequest({ request, env });
     }
 
     // ssretailservices.in/png → PNG Connect web application
