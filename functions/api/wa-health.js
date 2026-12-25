@@ -1,8 +1,10 @@
-// Public health check for the WhatsApp bot. Shows only yes/no facts and Meta's error text,
-// never secret values or message contents. Open: https://ssretailservices.in/api/wa-health
-import { json } from '../_shared.js';
+// Owner-only health check for the WhatsApp bot. Never shows secret values or message contents.
+// Open: https://ssretailservices.in/api/wa-health?key=YOUR_ADMIN_KEY
+import { json, safeEqual } from '../_shared.js';
 
-export async function onRequest({ env }) {
+export async function onRequest({ request, env }) {
+  const key = new URL(request.url).searchParams.get('key') || '';
+  if (!env.ADMIN_KEY || key.length < 12 || !safeEqual(key, env.ADMIN_KEY)) return json(401, { error: 'Not allowed' });
   const s = (v) => typeof v === 'string' && v.length > 0;
   const out = {
     time: new Date().toISOString(),

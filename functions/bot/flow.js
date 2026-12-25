@@ -3,6 +3,7 @@ import { getSession, saveSession, addLead } from './store.js';
 import { sendText, sendChoices } from './whatsapp.js';
 import { askGemini } from './gemini.js';
 import { handleRestaurant } from './restaurant.js';
+import { sheetSafe } from '../_shared.js';
 
 const RESTART = /^(hi+|hello+|hey+|hlo|helo|namaste|namaskar|menu|start|restart|new|reset)\b[\s!.]*$/i;
 const QUESTION = /\?|^(what|how|when|where|why|which|who|kya|kaise|kab|kahan|kitna|kitne|price|rate|cost|charges?)\b/i;
@@ -36,7 +37,7 @@ async function logToSheet(env, cfg, lead) {
   const url = cfg.sheet_url || env.SHEET_WEBHOOK_URL;
   if (!url) return;
   try {
-    await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...lead.answers, business: lead.business, whatsapp: '+' + lead.wa_id, score: lead.score, time: lead.created_at }) , redirect: 'follow' });
+    await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(sheetSafe({ ...lead.answers, business: lead.business, whatsapp: '+' + lead.wa_id, score: lead.score, time: lead.created_at })), redirect: 'follow' });
   } catch (e) { console.error('sheet failed', e); }
 }
 

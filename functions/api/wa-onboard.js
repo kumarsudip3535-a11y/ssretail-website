@@ -62,9 +62,14 @@ export async function onRequestPost({ request, env }) {
     wabaId = id(s && s.target_ids && s.target_ids[0]);
   }
   if (!wabaId) return json(400, { ok: false, error: 'No WhatsApp account was shared during signup. Please try again and select your WhatsApp account.' });
-  if (!phoneId) {
-    const nums = await graph(`/${wabaId}/phone_numbers?fields=id,display_phone_number`, { token });
-    phoneId = id(nums.data && nums.data.data && nums.data.data[0] && nums.data.data[0].id);
+  // Never trust the phone number ID sent by the browser: it must belong to the WhatsApp account
+  // that this client's own token can read, and it can never be SS Retail's own number.
+  const nums = await graph(`/${wabaId}/phone_numbers?fields=id,display_phone_number&limit=100`, { token });
+  const owned = ((nums.ok && nums.data && nums.data.data) || []).map((n) => id(n.id)).filter(Boolean);
+  if (!phoneId) phoneId = owned[0] || '';
+  if (!phoneId || !owned.includes(phoneId) || phoneId === String(env.WA_PHONE_ID || '').trim()) {
+    console.error('onboard rejected: phone number not verified for this account', phoneId, wabaId);
+    return json(400, { ok: false, error: 'We could not confirm that this number belongs to your WhatsApp account. Please try again.' });
   }
 
   // 2) subscribe our app to the client's WhatsApp account
@@ -115,7 +120,7 @@ export async function onRequestPost({ request, env }) {
     sync,
     onboarded_at: now
   };
-  if (env.CLIENTS) await env.CLIENTS.put('client:' + (phoneId || wabaId), JSON.stringify(record));
+  if (env.CLIENTS) await env.CLIENTS.put('client:' + phoneId, JSON.stringify(record));
   else console.warn('CLIENTS KV not bound; client not saved', phoneId, wabaId);
   console.log('onboarded', record.mode, record.display_phone_number, steps.join(','));
 

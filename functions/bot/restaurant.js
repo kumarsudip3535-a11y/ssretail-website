@@ -7,7 +7,7 @@
 import { saveSession } from './store.js';
 import { sendText, sendButtons, sendList } from './whatsapp.js';
 import { askGemini } from './gemini.js';
-import { basicAuth, randomHex } from '../_shared.js';
+import { basicAuth, randomHex, sheetSafe } from '../_shared.js';
 
 const SITE = 'https://ssretailservices.in';
 const rs = (n) => '₹' + Number(n).toLocaleString('en-IN');
@@ -81,9 +81,9 @@ export async function logOrderToSheet(env, cfg, order, status) {
   const url = cfg.sheet_url || env.SHEET_WEBHOOK_URL;
   if (!url) return;
   try {
-    await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({
+    await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(sheetSafe({
       type: 'order', business: cfg.business_name, order_id: order.id, status, whatsapp: '+' + order.wa_id, name: order.name,
-      items: JSON.parse(order.items).map((l) => l.qty + ' x ' + l.name).join(', '), total: order.total, mode: order.mode, address: order.address, time: new Date().toISOString() }) });
+      items: JSON.parse(order.items).map((l) => l.qty + ' x ' + l.name).join(', '), total: order.total, mode: order.mode, address: order.address, time: new Date().toISOString() })) });
   } catch (e) { console.error('sheet failed', e); }
 }
 

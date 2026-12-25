@@ -24,3 +24,7 @@ export function safeEqual(a, b) {
   for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
   return diff === 0;
 }
+
+// Stops Google Sheets from running customer-typed text as a formula.
+export const sheetSafe = (row) => Object.fromEntries(Object.entries(row).map(([k, v]) =>
+  [k, typeof v === 'string' && /^\s*[=+\-@]/.test(v) ? "'" + v : v]));
