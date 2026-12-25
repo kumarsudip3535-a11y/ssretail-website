@@ -30,7 +30,19 @@ export async function onRequest({ env }) {
       out.last_webhook_events = (await env.DB.prepare('SELECT at, outcome FROM diag ORDER BY id DESC LIMIT 15').all()).results;
       const l = await env.DB.prepare('SELECT created_at, score FROM leads ORDER BY id DESC LIMIT 1').first().catch(() => null);
       out.last_lead = l || null;
+      const o = await env.DB.prepare('SELECT id, status, total, created_at FROM orders ORDER BY created_at DESC LIMIT 3').all().catch(() => null);
+      if (o) out.last_orders = o.results;
     } catch (e) { out.db_error = String(e).slice(0, 200); }
+  }
+  if (env.CLIENTS) {
+    try {
+      const page = await env.CLIENTS.list({ prefix: 'client:' });
+      out.connected_numbers = [];
+      for (const k of page.keys.slice(0, 20)) {
+        const c = JSON.parse((await env.CLIENTS.get(k.name)) || '{}');
+        out.connected_numbers.push({ phone_number_id: c.phone_number_id, number: c.display_phone_number, name: c.verified_name || c.business_name, mode: c.mode, connected: c.onboarded_at, steps: c.steps });
+      }
+    } catch (e) { out.clients_error = String(e).slice(0, 200); }
   }
   return json(200, out);
 }

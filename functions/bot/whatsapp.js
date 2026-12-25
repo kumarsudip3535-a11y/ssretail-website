@@ -52,3 +52,16 @@ export async function markRead(token, phoneId, messageId) {
     return { ok: false, status: res.status, error: String(msg).slice(0, 200) };
   } catch (e) { return { ok: false, status: 0, error: String(e).slice(0, 200) }; }
 }
+
+// Custom-id buttons (max 3) and lists (max 10 rows) for flows like restaurant ordering.
+export const sendButtons = (token, phoneId, to, text, buttons) => send(token, phoneId, {
+  to, type: 'interactive',
+  interactive: { type: 'button', body: { text: cut(text, 1024) },
+    action: { buttons: buttons.slice(0, 3).map((b) => ({ type: 'reply', reply: { id: b.id, title: cut(b.title, 20) } })) } }
+});
+
+export const sendList = (token, phoneId, to, text, button, rows) => send(token, phoneId, {
+  to, type: 'interactive',
+  interactive: { type: 'list', body: { text: cut(text, 1024) },
+    action: { button: cut(button || 'Choose', 20), sections: [{ title: 'Options', rows: rows.slice(0, 10).map((r) => ({ id: r.id, title: cut(r.title, 24), ...(r.description ? { description: cut(r.description, 72) } : {}) })) }] } }
+});

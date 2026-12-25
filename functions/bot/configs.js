@@ -47,7 +47,42 @@ export function genericConfig(name) {
   };
 }
 
+// Restaurant template: copy, fill in the real menu, and map it to the number's phone_number_id below.
+export const BIRYANI_GHARANA = {
+  type: 'restaurant',
+  business_name: 'Biryani Gharana',
+  order_prefix: 'BG',
+  razorpay: '',            // '' = use RAZORPAY_KEY_ID/SECRET; 'BG' = use RZP_BG_KEY_ID/SECRET
+  welcome: 'Namaste 🙏 Welcome to *Biryani Gharana*!\nOrder fresh biryani right here on WhatsApp and pay online.',
+  delivery_fee: 30, free_delivery_above: 499, min_order: 199,
+  delivery_area: 'Chas & Bokaro',
+  hours: '11 AM – 11 PM',
+  // SAMPLE MENU — replace with the real menu and prices before going live
+  menu: [
+    { category: 'Biryani', items: [
+      { name: 'Chicken Dum Biryani', price: 220, desc: 'Half · serves 1' },
+      { name: 'Mutton Dum Biryani', price: 320, desc: 'Half · serves 1' },
+      { name: 'Egg Biryani', price: 160 },
+      { name: 'Veg Biryani', price: 150 } ] },
+    { category: 'Starters', items: [
+      { name: 'Chicken 65', price: 180 },
+      { name: 'Paneer Tikka', price: 190 } ] },
+    { category: 'Extras', items: [
+      { name: 'Raita', price: 30 },
+      { name: 'Salan', price: 30 },
+      { name: 'Cold drink', price: 40 } ] }
+  ],
+  about: 'Biryani Gharana is a cloud kitchen in Chas/Bokaro, Jharkhand serving dum biryani and starters for delivery and pickup. Open 11 AM – 11 PM. Orders are taken on WhatsApp and paid online by UPI/card.',
+  sheet_url: ''
+};
+
+// phone_number_id → settings (add a line when a business's number is connected)
+export const PHONE_CONFIGS = {
+  // '1234567890123456': BIRYANI_GHARANA,
+};
+
 export async function getConfig(env, phoneId, client) {
+  if (PHONE_CONFIGS[phoneId]) return PHONE_CONFIGS[phoneId];
   if (env.CLIENTS) {
     const saved = await env.CLIENTS.get('config:' + phoneId);
     if (saved) { try { return { ...genericConfig(), ...JSON.parse(saved) }; } catch (e) { /* bad JSON: ignore */ } }

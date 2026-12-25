@@ -2,6 +2,7 @@
 import { getSession, saveSession, addLead } from './store.js';
 import { sendText, sendChoices } from './whatsapp.js';
 import { askGemini } from './gemini.js';
+import { handleRestaurant } from './restaurant.js';
 
 const RESTART = /^(hi+|hello+|hey+|hlo|helo|namaste|namaskar|menu|start|restart|new|reset)\b[\s!.]*$/i;
 const QUESTION = /\?|^(what|how|when|where|why|which|who|kya|kaise|kab|kahan|kitna|kitne|price|rate|cost|charges?)\b/i;
@@ -45,6 +46,13 @@ export async function handleMessage(env, { db, token, phoneId, cfg, msg }) {
   if (s && s.paused_until > now) return; // the owner is chatting from the WhatsApp Business app
 
   const fresh = !s || (now - s.updated_at > 7 * 864e5 && s.done); // returning after a week starts over
+
+  if (cfg.type === 'restaurant') {
+    const restart = fresh || (msg.text && RESTART.test(msg.text.trim()) && !/^(menu|order)$/i.test(msg.text.trim()));
+    if (restart) s = { step: 0, answers: { cart: (s && s.answers && s.answers.cart) || [] }, done: false, paused_until: 0 };
+    return handleRestaurant(env, { db, token, phoneId, cfg, msg, s, fresh: restart });
+  }
+
   if (fresh || (msg.text && RESTART.test(msg.text.trim()))) {
     s = { step: 0, answers: {}, done: false, paused_until: 0 };
     await saveSession(db, phoneId, msg.from, s);
