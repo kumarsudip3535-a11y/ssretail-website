@@ -39,9 +39,16 @@ export function sendChoices(token, phoneId, to, text, options, button) {
   });
 }
 
-export function markRead(token, phoneId, messageId) {
-  return fetch(`${GRAPH}/${phoneId}/messages`, {
-    method: 'POST', headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ messaging_product: 'whatsapp', status: 'read', message_id: messageId })
-  }).catch(() => {});
+export async function markRead(token, phoneId, messageId) {
+  try {
+    const res = await fetch(`${GRAPH}/${phoneId}/messages`, {
+      method: 'POST', headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ messaging_product: 'whatsapp', status: 'read', message_id: messageId })
+    });
+    if (res.ok) return { ok: true };
+    const t = await res.text();
+    let msg = t; try { const j = JSON.parse(t); msg = (j.error && (j.error.message + (j.error.code ? ' (code ' + j.error.code + ')' : ''))) || t; } catch (e) { /* raw */ }
+    console.error('markRead failed', res.status, msg);
+    return { ok: false, status: res.status, error: String(msg).slice(0, 200) };
+  } catch (e) { return { ok: false, status: 0, error: String(e).slice(0, 200) }; }
 }

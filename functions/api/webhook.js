@@ -20,13 +20,27 @@ export async function onRequest({ request, env, ctx }) {
   if (env.META_APP_SECRET) {
     const sig = (request.headers.get('x-hub-signature-256') || '').replace(/^sha256=/, '');
     const expected = await hmacSha256Hex(env.META_APP_SECRET, raw);
-    if (!sig || !safeEqual(expected, sig)) return new Response('Bad signature', { status: 401 });
+    if (!sig || !safeEqual(expected, sig)) {
+      console.error('webhook rejected: bad signature (check META_APP_SECRET = Meta App secret)');
+      await note(env, 'bad_signature');
+      return new Response('Bad signature', { status: 401 });
+    }
   }
   let body; try { body = JSON.parse(raw); } catch (e) { return new Response('ok'); }
 
-  const work = processUpdate(env, body).catch((e) => console.error('webhook error', e && e.stack || e));
+  const work = processUpdate(env, body).catch(async (e) => { console.error('webhook error', e && e.stack || e); await note(env, 'error: ' + String(e && e.message || e).slice(0, 200)); });
   if (ctx && ctx.waitUntil) ctx.waitUntil(work); else await work;
   return new Response('ok'); // answer Meta fast; the reply is sent in the background
+}
+
+// Small diagnostics log (no message text, no secrets) for /api/wa-health
+export async function note(env, outcome) {
+  try {
+    if (!env.DB) return;
+    await env.DB.prepare('CREATE TABLE IF NOT EXISTS diag (id INTEGER PRIMARY KEY AUTOINCREMENT, at TEXT, outcome TEXT)').run();
+    await env.DB.prepare('INSERT INTO diag (at, outcome) VALUES (?, ?)').bind(new Date().toISOString(), String(outcome).slice(0, 300)).run();
+    if (Math.random() < 0.05) await env.DB.prepare('DELETE FROM diag WHERE id < (SELECT MAX(id) - 200 FROM diag)').run();
+  } catch (e) { /* never break the webhook */ }
 }
 
 export async function processUpdate(env, body) {
@@ -46,7 +60,7 @@ export async function processUpdate(env, body) {
       if (change.field !== 'messages' || !v.messages) continue;
 
       const { token, client } = await tokenFor(env, phoneId);
-      if (!token) { console.error('no token for', phoneId); continue; }
+      if (!token) { console.error('no token for', phoneId); await note(env, 'no_token for ' + phoneId); continue; }
       const cfg = await getConfig(env, phoneId, client);
       const names = Object.fromEntries((v.contacts || []).map((c) => [c.wa_id, c.profile && c.profile.name]));
 
@@ -60,7 +74,8 @@ export async function processUpdate(env, body) {
           text: m.type === 'text' ? (m.text && m.text.body) || '' : m.type === 'button' ? (m.button && m.button.text) || '' : reply ? reply.title || '' : '',
           replyId: reply ? reply.id : ''
         };
-        markRead(token, phoneId, m.id);
+        const read = await markRead(token, phoneId, m.id);
+        await note(env, 'message ' + m.type + ' to ' + phoneId + (read && read.ok === false ? ' | whatsapp_api_error ' + read.status + ': ' + read.error : ' | read_ok'));
         await handleMessage(env, { db: env.DB, token, phoneId, cfg, msg });
       }
     }

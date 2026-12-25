@@ -8,6 +8,7 @@ import * as waOnboard from './functions/api/wa-onboard.js';
 import * as waClients from './functions/api/wa-clients.js';
 import * as webhook from './functions/api/webhook.js';
 import { leads as waLeads, config as waConfig } from './functions/api/wa-admin.js';
+import * as waHealth from './functions/api/wa-health.js';
 
 const routes = {
   '/api/create-order': createOrder,
@@ -17,7 +18,8 @@ const routes = {
   '/webhook': webhook,
   '/api/webhook': webhook,
   '/api/wa-leads': waLeads,
-  '/api/wa-config': waConfig
+  '/api/wa-config': waConfig,
+  '/api/wa-health': waHealth
 };
 
 export default {
