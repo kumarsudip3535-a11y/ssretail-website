@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AI Services for Local Businesses — SS Retail Services, Bokaro</title>
+<meta name="description" content="WhatsApp AI bots, websites, online booking and payments, AI calling and more for shops, clinics, restaurants and coaching centres in Bokaro and Jharkhand.">
+<meta name="theme-color" content="#0B0D1C">
+<meta property="og:title" content="AI Services for Local Businesses — Bokaro">
+<meta property="og:description" content="WhatsApp bot that replies 24×7, websites, online booking & payments. Try the live demo.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Figtree:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/*
+VOICE: confident local partner, plain Hinglish-friendly English, no jargon.
+IDEA: the shop counter at night — your phone keeps working while the shutter is down.
+PICTURE: a phone with a live WhatsApp chat, surrounded by "new lead", "advance paid", "5★ review" slips.
+COLOUR and TYPE: SS Retail night navy + sodium orange + volt cyan; Bricolage Grotesque titles, Figtree body (same as the main site).
+LAYOUT: hero (title left, phone right), services grid, who it's for, how it works, packages, demos, FAQ, contact.
+*/
+:root{--night:#0B0D1C;--deep:#11142A;--sheet:rgba(255,255,255,.05);--edge:rgba(255,255,255,.12);--paper:#F3EFEA;--soft:#D6D3E2;--haze:#A7A9C2;--sodium:#FF8A3D;--sodium-ink:#231004;--volt:#7DF3FF;--wa:#25D366;--wa-deep:#075E54;
+--f-display:"Bricolage Grotesque","Arial Black",system-ui,sans-serif;--f-body:"Figtree",system-ui,-apple-system,"Segoe UI",sans-serif;--f-mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace}
+*{box-sizing:border-box;min-width:0}html,body{margin:0}html{scroll-padding-top:72px;scroll-behavior:smooth}
+body{background:var(--night);color:var(--paper);font-family:var(--f-body);font-size:16.5px;line-height:1.6;overflow-x:clip;-webkit-font-smoothing:antialiased;padding-bottom:env(safe-area-inset-bottom,0px)}
+a{color:var(--volt)}:focus-visible{outline:2px solid var(--volt);outline-offset:3px;border-radius:8px}
+.gut{padding-left:max(18px,env(safe-area-inset-left,0px));padding-right:max(18px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1160px;margin:0 auto}
+header.top{position:sticky;top:0;z-index:20;background:rgba(11,13,28,.82);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--edge);padding-top:env(safe-area-inset-top,0px)}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:14px;padding-block:12px}
+.logo{display:flex;align-items:center;gap:11px;text-decoration:none;color:var(--paper)}
+.logo i{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;font-style:normal;font-family:var(--f-display);font-weight:800;font-size:16px;color:var(--sodium-ink);background:linear-gradient(180deg,#FFAA5A,#E8641E)}
+.logo span{font-family:var(--f-display);font-weight:700;font-size:15.5px;line-height:1.05}.logo small{display:block;font-family:var(--f-mono);font-weight:400;font-size:10px;letter-spacing:.2em;color:var(--haze)}
+nav.links{display:flex;gap:18px;font-size:14.5px}nav.links a{color:var(--soft);text-decoration:none}nav.links a:hover{color:#fff}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 18px;border-radius:12px;font-weight:700;font-size:15px;text-decoration:none;border:1px solid transparent;white-space:nowrap}
+.btn-o{background:var(--sodium);color:var(--sodium-ink)}.btn-o:hover{background:#FFA25E}
+.btn-g{background:var(--sheet);border-color:var(--edge);color:var(--paper)}.btn-g:hover{border-color:var(--volt)}
+.btn-w{background:var(--wa);color:#05301f}
+@media(max-width:860px){nav.links{display:none}}
+
+.hero{position:relative;background:radial-gradient(ellipse at 78% 10%,#3a2448 0%,#141633 45%,var(--night) 78%)}
+.hero .grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:40px;align-items:center;padding-block:clamp(36px,6vw,80px)}
+.eyebrow{font-family:var(--f-mono);font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--volt)}
+h1{font-family:var(--f-display);font-weight:800;font-size:clamp(34px,5.4vw,58px);line-height:1.02;letter-spacing:-.03em;margin:12px 0 16px;text-wrap:balance}
+h1 em{font-style:normal;color:var(--sodium)}
+.lede{color:var(--soft);font-size:18px;max-width:54ch;margin:0 0 24px}
+.ctas{display:flex;flex-wrap:wrap;gap:12px}
+.trust{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:22px;font-size:14px;color:var(--haze)}
+.trust b{color:var(--paper);font-weight:600}
+
+/* phone scene */
+.scene{position:relative;height:600px;display:grid;place-items:center}
+.phone{width:280px;height:520px;border-radius:38px;background:#05060d;padding:10px;box-shadow:0 40px 80px -30px #000,0 0 0 1px rgba(255,255,255,.08) inset;position:relative;z-index:2}
+.screen{height:100%;border-radius:30px;overflow:hidden;display:flex;flex-direction:column;background:#0b141a}
+.wah{background:#1f2c33;display:flex;align-items:center;gap:10px;padding:12px}
+.wah .av{width:34px;height:34px;border-radius:50%;background:linear-gradient(180deg,#FFAA5A,#E8641E);display:grid;place-items:center;font:800 13px var(--f-display);color:var(--sodium-ink)}
+.wah b{font-size:14px;display:block;line-height:1.1}.wah small{font-size:11.5px;color:#8fd3b8}
+.chat{flex:1;padding:12px 10px;display:flex;flex-direction:column;gap:7px;font-size:13.5px;line-height:1.35;background-image:radial-gradient(rgba(255,255,255,.05) 1px,transparent 1.5px);background-size:16px 16px}
+.m{max-width:84%;padding:7px 9px;border-radius:9px;opacity:0;transform:translateY(6px);animation:in .4s ease forwards}
+.m.b{align-self:flex-start;background:#202c33;border-top-left-radius:2px}
+.m.u{align-self:flex-end;background:#005c4b;border-top-right-radius:2px}
+.m .o{display:block;margin-top:6px;padding:6px;border-radius:7px;background:rgba(255,255,255,.06);color:#53bdeb;text-align:center;font-weight:600}
+.m:nth-child(1){animation-delay:.3s}.m:nth-child(2){animation-delay:1.3s}.m:nth-child(3){animation-delay:2.3s}.m:nth-child(4){animation-delay:3.3s}.m:nth-child(5){animation-delay:4.3s}
+@keyframes in{to{opacity:1;transform:none}}
+.slip{position:absolute;z-index:3;background:#fff;color:#151826;border-radius:14px;padding:10px 13px;box-shadow:0 18px 40px -18px #000;font-size:13px;line-height:1.3;min-width:170px}
+.slip b{display:block;font-size:14px}.slip small{color:#5a6275}
+.slip .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:1px}
+.scene{padding-block:30px}.s1{top:0;left:-6px}.s2{bottom:150px;right:-8px}.s3{bottom:6px;left:6px}
+@media(max-width:900px){.hero .grid{grid-template-columns:minmax(0,1fr)}.scene{height:600px}.s1{left:0}.s2{right:0}}
+@media(max-width:480px){.slip{min-width:0;font-size:11.5px;padding:8px 10px}.slip b{font-size:12.5px}.phone{width:250px;height:480px}.s2{bottom:120px}.m{font-size:12.5px}}
+@media(prefers-reduced-motion:reduce){.m{animation:none;opacity:1;transform:none}html{scroll-behavior:auto}}
+
+section.band{padding-block:clamp(48px,7vw,88px)}
+h2{font-family:var(--f-display);font-weight:800;font-size:clamp(28px,4vw,42px);line-height:1.06;letter-spacing:-.02em;margin:8px 0 12px;text-wrap:balance}
+.sub{color:var(--soft);max-width:62ch;margin:0 0 30px}
+.alt{background:var(--deep)}
+
+.svc{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.card{background:var(--sheet);border:1px solid var(--edge);border-radius:18px;padding:22px;display:flex;flex-direction:column;gap:10px}
+.card.hot{border-color:rgba(255,138,61,.6);background:linear-gradient(180deg,rgba(255,138,61,.12),rgba(255,255,255,.03))}
+.card h3{font-family:var(--f-display);font-size:20px;line-height:1.15;margin:0}
+.card p{margin:0;color:var(--soft);font-size:15.5px}
+.card ul{margin:0;padding-left:18px;color:var(--soft);font-size:15px}.card li{margin:3px 0}
+.ic{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:rgba(125,243,255,.1);color:var(--volt)}
+.card.hot .ic{background:rgba(255,138,61,.16);color:var(--sodium)}
+.tag{align-self:flex-start;font-family:var(--f-mono);font-size:11.5px;padding:3px 9px;border-radius:999px;border:1px solid var(--edge);color:var(--haze)}
+.tag.live{border-color:rgba(37,211,102,.5);color:var(--wa)}
+.tag.soon{border-color:rgba(125,243,255,.4);color:var(--volt)}
+
+.who{display:flex;flex-wrap:wrap;gap:10px}
+.who span{padding:10px 16px;border-radius:999px;border:1px solid var(--edge);background:var(--sheet);font-weight:600;font-size:15px}
+
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:16px;counter-reset:s}
+.step{border-top:2px solid var(--sodium);padding-top:14px}
+.step b{font-family:var(--f-display);font-size:19px;display:block;margin-bottom:4px}
+.step b::before{counter-increment:s;content:counter(s) ". ";color:var(--sodium)}
+.step p{margin:0;color:var(--soft);font-size:15.5px}
+
+.plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:16px;align-items:stretch}
+.plan{background:var(--sheet);border:1px solid var(--edge);border-radius:20px;padding:24px;display:flex;flex-direction:column;gap:12px}
+.plan.best{border-color:var(--sodium);box-shadow:0 0 0 1px var(--sodium) inset}
+.plan h3{font-family:var(--f-display);font-size:21px;margin:0}
+.price{font-family:var(--f-display);font-weight:800;font-size:34px;line-height:1;white-space:nowrap}
+.price small{font-family:var(--f-body);font-weight:500;font-size:14px;color:var(--haze)}
+.plan ul{margin:0;padding-left:18px;color:var(--soft);font-size:15px;flex:1}.plan li{margin:4px 0}
+.note{font-size:13.5px;color:var(--haze);margin-top:14px}
+
+.demos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px}
+.demo{border-radius:20px;padding:24px;display:flex;flex-direction:column;gap:12px;text-decoration:none;color:var(--paper);border:1px solid var(--edge)}
+.demo.wa{background:linear-gradient(160deg,#0b3b33,#075E54)}
+.demo.web{background:linear-gradient(160deg,#2a1a3a,#1a1d3a)}
+.demo h3{font-family:var(--f-display);font-size:22px;margin:0}.demo p{margin:0;color:var(--soft)}
+.demo span.go{margin-top:auto;font-weight:700;color:#fff}
+
+details{border-bottom:1px solid var(--edge);padding:16px 0}
+summary{cursor:pointer;font-weight:700;font-size:17px;list-style:none;display:flex;justify-content:space-between;gap:12px}
+summary::after{content:"+";color:var(--sodium);font-size:22px;line-height:1}details[open] summary::after{content:"–"}
+summary::-webkit-details-marker{display:none}
+details p{margin:10px 0 0;color:var(--soft);max-width:70ch}
+
+.contact{background:var(--sodium);color:var(--sodium-ink)}
+.contact h2{color:var(--sodium-ink)}.contact p{max-width:60ch}
+.contact .btn-d{background:var(--sodium-ink);color:#fff}
+.contact .btn-l{background:rgba(35,16,4,.08);color:var(--sodium-ink);border-color:rgba(35,16,4,.25)}
+.contact .addr{font-size:14.5px;margin-top:18px;opacity:.85}
+footer{padding-block:26px;color:var(--haze);font-size:14px}footer a{color:var(--soft)}
+</style>
+</head>
+<body>
+<header class="top gut"><div class="wrap bar">
+  <a class="logo" href="/"><i>SS</i><span>SS Retail<small>AI FOR LOCAL BUSINESS</small></span></a>
+  <nav class="links" aria-label="Sections"><a href="#services">Services</a><a href="#how">How it works</a><a href="#plans">Packages</a><a href="#demo">Live demo</a><a href="#faq">FAQ</a></nav>
+  <a class="btn btn-o" href="https://wa.me/919905719715?text=Hi%20Sudeep%2C%20I%20want%20AI%20services%20for%20my%20business" target="_blank" rel="noopener">Talk to us</a>
+</div></header>
+
+<section class="hero gut">
+  <div class="wrap grid">
+    <div>
+      <div class="eyebrow">Bokaro · Chas · Dhanbad · Jharkhand</div>
+      <h1>Your shop closes at 9. <em>Your WhatsApp doesn't.</em></h1>
+      <p class="lede">We set up AI tools that reply to customers 24×7, take bookings and orders, collect payments and bring you more leads, on the same WhatsApp number you already use. Made simple for local businesses.</p>
+      <div class="ctas">
+        <a class="btn btn-w" href="https://wa.me/919189356351?text=hi" target="_blank" rel="noopener">Try our live WhatsApp bot</a>
+        <a class="btn btn-g" href="/demo">See a demo for your business</a>
+      </div>
+      <div class="trust"><span><b>Same number</b> — no new SIM needed</span><span><b>Hindi / English</b> replies</span><span><b>Ready in 2–3 days</b></span></div>
+    </div>
+    <div class="scene" aria-label="Example: a customer chatting with a business's WhatsApp bot at night">
+      <div class="phone"><div class="screen">
+        <div class="wah"><div class="av">SK</div><div><b>Spice Route Kitchen</b><small>online</small></div></div>
+        <div class="chat">
+          <div class="m u">Hi, party order for 20 people kal?</div>
+          <div class="m b">Namaste 🙏 Ji haan! Veg ya non-veg?<span class="o">Veg</span><span class="o">Non-veg</span></div>
+          <div class="m u">Non-veg</div>
+          <div class="m b">Done ✅ Your request is noted. Pay ₹500 advance to confirm:<span class="o">Pay now</span></div>
+          <div class="m u">Paid 👍</div>
+        </div>
+      </div></div>
+      <div class="slip s1"><b><span class="dot" style="background:#e8531f"></span>New hot lead</b><small>Party order · 20 people · 11:42 PM</small></div>
+      <div class="slip s2"><b><span class="dot" style="background:#1e8e3e"></span>₹500 advance received</b><small>Saved to Google Sheet</small></div>
+      <div class="slip s3"><b>⭐⭐⭐⭐⭐ New Google review</b><small>"Quick reply, great service"</small></div>
+    </div>
+  </div>
+</section>
+<div class="gut"><p class="wrap note" style="margin:-4px auto 0">Example conversation for illustration.</p></div>
+
+<section class="band gut" id="services">
+  <div class="wrap">
+    <div class="eyebrow">What we do</div>
+    <h2>Everything a local business needs to get customers online</h2>
+    <p class="sub">Pick one service or combine them. We set it up, explain it in simple words, and look after it every month.</p>
+    <div class="svc">
+      <article class="card hot">
+        <div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Z"/></svg></div>
+        <span class="tag live">Live now</span>
+        <h3>WhatsApp AI bot</h3>
+        <p>Replies to every customer in seconds, day and night, on your existing WhatsApp Business number.</p>
+        <ul><li>Takes bookings, orders and enquiries with tap buttons</li><li>Answers common questions in Hindi or English</li><li>Marks urgent customers as hot leads</li><li>You can still chat from your phone anytime</li></ul>
+      </article>
+      <article class="card">
+        <div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18"/></svg></div>
+        <span class="tag live">Live now</span>
+        <h3>Business website</h3>
+        <p>A fast, good-looking website that works on every phone, with your services, photos, location and a WhatsApp button.</p>
+        <ul><li>Your own domain like yourshop.in</li><li>Shows up on Google search</li><li>Hosting included</li></ul>
+      </article>
+      <article class="card">
+        <div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/></svg></div>
+        <span class="tag live">Live now</span>
+        <h3>Online booking &amp; payments</h3>
+        <p>Customers book and pay an advance online by UPI, card or net banking, so fake orders and no-shows go down.</p>
+        <ul><li>Razorpay payment links and booking pages</li><li>Money goes straight to your bank</li></ul>
+      </article>
+      <article class="card">
+        <div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M7 14l4-4 3 3 5-6"/></svg></div>
+        <span class="tag live">Live now</span>
+        <h3>Leads in Google Sheet</h3>
+        <p>Every enquiry is saved automatically with name, number, need and lead score. Nothing gets lost in chats.</p>
+      </article>
+      <article class="card">
+        <div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2Z"/></svg></div>
+        <span class="tag">On request</span>
+        <h3>AI calling agent</h3>
+        <p>An AI voice that calls your customers for reminders: fee due dates, appointments, renewals and follow-ups.</p>
+      </article>
+      <article class="card">
+        <div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="10" r="3"/><path d="M12 21s-7-6.2-7-11a7 7 0 1 1 14 0c0 4.8-7 11-7 11Z"/></svg></div>
+        <span class="tag">On request</span>
+        <h3>Staff attendance app</h3>
+        <p>Staff mark attendance from their phone only when they are at the shop or site (location check). Monthly reports for salary.</p>
+      </article>
+      <article class="card">
+        <div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3 6.5 7 .9-5.2 4.8 1.4 7-6.2-3.6-6.2 3.6 1.4-7L2 9.4l7-.9Z"/></svg></div>
+        <span class="tag">On request</span>
+        <h3>Google profile &amp; reviews</h3>
+        <p>We set up or fix your Google Business Profile and send happy customers a review link on WhatsApp, so you rank higher on Google Maps.</p>
+      </article>
+      <article class="card">
+        <div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m10 9 5 3-5 3Z"/></svg></div>
+        <span class="tag">On request</span>
+        <h3>AI posts &amp; short videos</h3>
+        <p>Festival greetings, offer posters and short reels for Instagram, Facebook and WhatsApp Status, made with AI in your shop's style.</p>
+      </article>
+      <article class="card">
+        <div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2Z"/></svg></div>
+        <span class="tag soon">Coming soon</span>
+        <h3>Instagram &amp; Facebook DM bot</h3>
+        <p>The same 24×7 replies for messages on your Instagram and Facebook pages.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="band alt gut" id="who">
+  <div class="wrap">
+    <div class="eyebrow">Who it's for</div>
+    <h2>Made for businesses that get customers on WhatsApp</h2>
+    <p class="sub">If customers message you for prices, bookings or orders, a bot saves you hours every day.</p>
+    <div class="who"><span>🍛 Restaurants &amp; cloud kitchens</span><span>🩺 Clinics &amp; diagnostic labs</span><span>📚 Coaching &amp; tuition</span><span>💇 Salons &amp; parlours</span><span>🏋️ Gyms</span><span>🏨 Hotels &amp; banquets</span><span>🎂 Cake &amp; sweet shops</span><span>🚗 Car service &amp; garages</span><span>🛠️ Hardware &amp; retail shops</span><span>🏠 Real estate &amp; services</span></div>
+  </div>
+</section>
+
+<section class="band gut" id="how">
+  <div class="wrap">
+    <div class="eyebrow">How it works</div>
+    <h2>Live in 2–3 days. No technical work for you.</h2>
+    <div class="steps">
+      <div class="step"><b>Free demo</b><p>Try the bot yourself and tell us what your customers usually ask.</p></div>
+      <div class="step"><b>We set it up</b><p>We add your services, prices, timings and questions, in Hindi, English or both.</p></div>
+      <div class="step"><b>Connect your number</b><p>A 2-minute step: scan a code in your WhatsApp Business app. Your number and chats stay the same.</p></div>
+      <div class="step"><b>Go live &amp; grow</b><p>Customers get instant replies, and you get leads in your sheet. We support you every month.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band alt gut" id="plans">
+  <div class="wrap">
+    <div class="eyebrow">Packages</div>
+    <h2>Simple pricing for local businesses</h2>
+    <p class="sub">One-time setup plus a small monthly fee for support and hosting. No long contracts.</p>
+    <div class="plans">
+      <div class="plan">
+        <h3>WhatsApp Bot</h3>
+        <div class="price">₹4,999 <small>setup</small></div>
+        <div><b>+ ₹999/month</b> <small style="color:var(--haze)">support &amp; hosting</small></div>
+        <ul><li>24×7 WhatsApp replies on your number</li><li>Booking / order / enquiry flow</li><li>AI answers to common questions</li><li>Leads saved to Google Sheet</li></ul>
+        <a class="btn btn-g" href="https://wa.me/919905719715?text=Hi%2C%20I%20want%20the%20WhatsApp%20Bot%20package" target="_blank" rel="noopener">Get WhatsApp Bot</a>
+      </div>
+      <div class="plan best">
+        <span class="tag" style="border-color:var(--sodium);color:var(--sodium)">Most popular</span>
+        <h3>Bot + Website</h3>
+        <div class="price">₹9,999 <small>setup</small></div>
+        <div><b>+ ₹1,499/month</b> <small style="color:var(--haze)">support &amp; hosting</small></div>
+        <ul><li>Everything in WhatsApp Bot</li><li>Business website with your domain</li><li>Online booking with advance payment</li><li>Google profile setup</li></ul>
+        <a class="btn btn-o" href="https://wa.me/919905719715?text=Hi%2C%20I%20want%20the%20Bot%20%2B%20Website%20package" target="_blank" rel="noopener">Get Bot + Website</a>
+      </div>
+      <div class="plan">
+        <h3>Website only</h3>
+        <div class="price">₹6,999 <small>one-time</small></div>
+        <div><b>+ ₹299/month</b> <small style="color:var(--haze)">hosting &amp; small edits</small></div>
+        <ul><li>Mobile-friendly business website</li><li>WhatsApp button and Google Maps</li><li>Up to 5 pages</li></ul>
+        <a class="btn btn-g" href="https://wa.me/919905719715?text=Hi%2C%20I%20want%20a%20website" target="_blank" rel="noopener">Get a website</a>
+      </div>
+    </div>
+    <p class="note">Prices are starting prices and exclude GST and your domain. WhatsApp's own message charges (paid directly to Meta, mostly free when customers message you first) are separate. AI calling, attendance app, posts &amp; videos are quoted on request.</p>
+  </div>
+</section>
+
+<section class="band gut" id="demo">
+  <div class="wrap">
+    <div class="eyebrow">See it working</div>
+    <h2>Try it yourself in 1 minute</h2>
+    <div class="demos">
+      <a class="demo wa" href="https://wa.me/919189356351?text=hi" target="_blank" rel="noopener">
+        <h3>Chat with our real bot</h3>
+        <p>Send "hi" to our live WhatsApp bot and book a service, the same way your customers would.</p>
+        <span class="go">Open WhatsApp →</span>
+      </a>
+      <a class="demo web" href="/demo">
+        <h3>Demo for your type of business</h3>
+        <p>Pick restaurant, clinic, coaching or shop, then see what you would receive as the owner.</p>
+        <span class="go">Open the demo →</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<section class="band alt gut" id="faq">
+  <div class="wrap" style="max-width:860px">
+    <div class="eyebrow">Questions</div>
+    <h2>Frequently asked</h2>
+    <details><summary>Do I need a new WhatsApp number?</summary><p>No. If you use the WhatsApp Business app, we connect the bot to your same number and you keep using the app on your phone. If you use normal WhatsApp, you first switch to the free WhatsApp Business app (your chats move with you). You can also use a new SIM if you prefer.</p></details>
+    <details><summary>Can I still reply to customers myself?</summary><p>Yes. When you reply from your phone, the bot stays quiet with that customer for some hours so you can talk directly.</p></details>
+    <details><summary>Will the bot speak Hindi?</summary><p>Yes. It understands and replies in Hindi, English or Hinglish, the way your customers write.</p></details>
+    <details><summary>Are there any other charges?</summary><p>Meta (WhatsApp) charges a small amount for messages a business sends first, like offers. Replies to customers who message you first are mostly free. Meta bills you directly; it is not part of our fee.</p></details>
+    <details><summary>How long does setup take?</summary><p>Usually 2–3 days after we get your details: services, prices, timings and the questions customers ask.</p></details>
+    <details><summary>Is my data safe?</summary><p>Your customers' details are saved only for your business, in your own Google Sheet and our secure system. We never sell data. Read our <a href="/privacy">privacy policy</a>.</p></details>
+  </div>
+</section>
+
+<section class="band contact gut" id="contact">
+  <div class="wrap">
+    <h2>Let's get your business more customers</h2>
+    <p>Message us on WhatsApp for a free demo at your shop or on a call. We work with businesses across Bokaro, Chas, Dhanbad and Jharkhand.</p>
+    <div class="ctas" style="margin-top:20px">
+      <a class="btn btn-d" href="https://wa.me/919905719715?text=Hi%20Sudeep%2C%20I%20want%20a%20free%20demo%20for%20my%20business" target="_blank" rel="noopener">WhatsApp Sudeep</a>
+      <a class="btn btn-l" href="tel:+919905719715">Call +91 99057 19715</a>
+    </div>
+    <p class="addr">SS Retail Services · Ram Nagar Colony, Chas, Bokaro, Jharkhand – 827013 · Phone +91 99057 19715</p>
+  </div>
+</section>
+
+<footer class="gut"><div class="wrap">© 2026 SS Retail Services · <a href="/">Home</a> · <a href="/demo">Demo</a> · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · <a href="/refund">Refunds</a></div></footer>
+</body>
+</html>
