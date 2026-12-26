@@ -1,8 +1,9 @@
 // Bot settings per business (one per WhatsApp number).
-// SS Retail's own number uses DEFAULT_CONFIG. A client's settings can be saved in KV as
+// SS Retail's own number uses DEFAULT_CONFIG (the AI-services sales bot). A client's settings can be saved in KV as
 // "config:<phone_number_id>" through /api/wa-config, and fall back to a generic flow if missing.
 
-export const DEFAULT_CONFIG = {
+// Old contractor lead flow, kept in case it is needed again (not used now).
+export const CONTRACTOR_CONFIG = {
   business_name: 'SS Retail Services',
   welcome: 'Namaste 🙏 Welcome to *SS Retail Services*, Bokaro.\nWe do civil, electrical and mechanical repair & maintenance for fuel stations, industries and buildings, with 24×7 emergency support.\n\nLet me take a few details so the right engineer calls you.',
   steps: [
@@ -28,6 +29,60 @@ Area: Bokaro, Chas, Dhanbad and nearby Jharkhand; larger jobs elsewhere on reque
 24x7 emergency support. Online booking with a ₹500 advance at https://ssretailservices.in/book.
 Phone/WhatsApp: +91 99057 19715. Exact prices depend on site inspection; do not quote prices.`,
   sheet_url: '' // falls back to the SHEET_WEBHOOK_URL secret
+};
+
+// SS Retail's own number (+91 91893 56351): sells the AI services from ssretailservices.in/ai
+export const DEFAULT_CONFIG = {
+  business_name: 'SS Retail Services — AI for Local Business',
+  welcome: 'Namaste 🙏 Welcome to *SS Retail Services — AI for Local Business*, Bokaro.\nWe set up WhatsApp AI bots, websites and online payments for shops, restaurants, clinics, coaching centres and more, so you get customers 24×7.\n\nAsk me anything (price, how it works, demo), or pick below 👇',
+  steps: [
+    {
+      key: 'service', ask: 'What are you interested in?', type: 'list', button: 'Choose service',
+      options: ['WhatsApp AI bot', 'Bot + Website combo', 'Business website', 'Online booking & payment', 'AI calling agent', 'Google profile & reviews', 'AI posts & videos', 'Staff attendance app', 'Just exploring']
+    },
+    {
+      key: 'business', ask: 'What kind of business do you have?', type: 'list', button: 'Choose business',
+      options: ['Restaurant / kitchen', 'Clinic / diagnostic lab', 'Coaching / school', 'Salon / gym', 'Hotel / banquet', 'Shop / retail', 'Other business']
+    },
+    { key: 'timing', ask: 'When would you like to start?', type: 'buttons', options: ['This week', 'This month', 'Just checking'] },
+    { key: 'name', ask: 'Your name and business name, please? (e.g. Ravi, Ravi Sweets, Chas)', type: 'text' }
+  ],
+  hot: ['This week'],
+  warm: ['This month'],
+  done: `Thank you {name} ✅ Your interest in *{service}* is noted. Sudeep will call you on this number shortly.
+
+📦 *Packages*
+• WhatsApp AI bot — ₹4,999 setup + ₹999/month
+• Bot + Website — ₹9,999 setup + ₹1,499/month ⭐
+• Website only — ₹6,999 + ₹299/month
+(+ GST; domain extra)
+
+🛒 Buy online: https://ssretailservices.in/buy
+🎥 See a demo for your business: https://ssretailservices.in/demo
+ℹ️ All services: https://ssretailservices.in/ai
+
+Ask me any question here anytime.`,
+  about: `SS Retail Services (AI for Local Business), Chas/Bokaro, Jharkhand, India, run by Sudeep. Phone/WhatsApp +91 99057 19715. Website https://ssretailservices.in/ai
+We set up AI tools for local businesses (restaurants, cloud kitchens, clinics, labs, coaching, schools, salons, gyms, hotels, banquets, cake shops, garages, retail shops, real estate) in Bokaro, Chas, Dhanbad and all of Jharkhand; we also work online anywhere in India.
+
+SERVICES
+1. WhatsApp AI bot: replies 24x7 in seconds on the business's EXISTING WhatsApp Business number (no new SIM; owner can still chat from the phone, bot goes quiet for that customer for some hours when the owner replies). Booking/order/enquiry flow with tap buttons, AI answers in Hindi/English/Hinglish, marks hot leads, saves leads to Google Sheet. Restaurants can take orders with menu photos and collect payment online by UPI/card.
+2. Business website: fast mobile website with services, photos, location, WhatsApp button, own domain (like yourshop.in), shows on Google, hosting included, up to 5 pages.
+3. Online booking & payments: Razorpay payment links and booking pages; money goes straight to the owner's bank; reduces fake orders and no-shows.
+4. Leads in Google Sheet: every enquiry saved automatically.
+On request (price quoted after a call): AI calling agent (voice calls for fee/appointment/renewal reminders), staff attendance app with location check, Google Business Profile setup and review requests, AI festival posts and short videos/reels. Coming soon: Instagram & Facebook DM bot.
+
+PRICES (starting prices, plus GST; domain extra):
+- WhatsApp Bot: Rs 4,999 one-time setup + Rs 999/month support & hosting
+- Bot + Website (most popular): Rs 9,999 setup + Rs 1,499/month; includes bot, website with domain, online booking with advance payment, Google profile setup
+- Website only: Rs 6,999 one-time + Rs 299/month hosting & small edits
+No long contracts. WhatsApp/Meta's own message charges are separate and paid directly to Meta (replies to customers who message first are mostly free).
+Buy online: https://ssretailservices.in/buy  ·  Demo for your business type: https://ssretailservices.in/demo
+
+HOW IT WORKS: free demo → we add your services, prices, timings and questions → connect your number in 2 minutes by scanning a code in the WhatsApp Business app → live in 2–3 days, monthly support.
+If someone uses normal WhatsApp, they first switch to the free WhatsApp Business app (chats move with them). Data is kept only for their business, never sold; privacy policy at https://ssretailservices.in/privacy.
+You may share the prices above. For custom work or anything not listed, say Sudeep will call them.`,
+  sheet_url: ''
 };
 
 // Used for client numbers that have no saved settings yet.

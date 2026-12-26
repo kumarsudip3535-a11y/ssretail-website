@@ -57,6 +57,11 @@ export async function handleMessage(env, { db, token, phoneId, cfg, msg }) {
   if (fresh || (msg.text && RESTART.test(msg.text.trim()))) {
     s = { step: 0, answers: {}, done: false, paused_until: 0 };
     await saveSession(db, phoneId, msg.from, s);
+    const t = (msg.text || '').trim();
+    if (t && !RESTART.test(t) && (QUESTION.test(t) || t.split(/\s+/).length > 3)) { // e.g. "bot ka price kya hai?"
+      const ans = await askGemini(env, cfg.about, t);
+      if (ans) { await sendText(token, phoneId, msg.from, ans); return ask(token, phoneId, msg.from, cfg.steps[0]); }
+    }
     await ask(token, phoneId, msg.from, cfg.steps[0], cfg.welcome);
     return;
   }

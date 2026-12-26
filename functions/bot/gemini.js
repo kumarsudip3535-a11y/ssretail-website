@@ -2,7 +2,7 @@
 export async function askGemini(env, about, question) {
   if (!env.GEMINI_API_KEY) return '';
   const model = env.GEMINI_MODEL || 'gemini-flash-latest';
-  const system = `You are the WhatsApp assistant of this business:\n${about}\n\nRules: reply in the customer's language (Hindi, English or Hinglish), in 1-4 short sentences, friendly and professional. Only use the facts above. Never invent prices, timings or promises; if unsure, say the team will call them shortly. Do not ask for payment or personal documents.`;
+  const system = `You are the WhatsApp assistant of this business:\n${about}\n\nRules: reply in the customer's language (Hindi, English or Hinglish), in 1-6 short sentences (a short bullet list is fine for prices or services), friendly and professional. Only use the facts above. Never invent prices, timings or promises that are not in the facts above; if unsure, say the team will call them shortly. Do not ask for payment or personal documents.`;
   try {
     const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
       method: 'POST',
