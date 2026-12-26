@@ -61,6 +61,14 @@ td.n{text-align:right;white-space:nowrap}
       <select id="biz"></select>
       <p class="hint" id="bizinfo"></p>
     </div>
+    <div class="card" id="invitebox">
+      <h2>Invite a new client</h2>
+      <p class="hint" style="margin-top:0">Only people with a link from here can connect their WhatsApp. Each link works once and expires in 7 days.</p>
+      <div class="row"><div><label for="invname">Client's business name</label><input id="invname" placeholder="e.g. Sharma Clinic"></div></div>
+      <button class="btn o" id="invgo" style="margin-top:12px">Create invite link</button>
+      <div id="invout"></div>
+      <details style="margin-top:12px"><summary style="cursor:pointer;color:var(--mute);font-weight:600">Previous invites</summary><div id="invlist" class="hint">Loading…</div></details>
+    </div>
     <div id="editor"></div>
     <div class="card" id="recent"></div>
   </section>
@@ -97,7 +105,7 @@ td.n{text-align:right;white-space:nowrap}
       $('login').classList.add('hidden'); $('app').classList.remove('hidden'); $('savebar').classList.remove('hidden');
       $('biz').innerHTML = list.map((b) => `<option value="${b.phone_id}">${esc(b.name)} — ${esc(b.number)}</option>`).join('');
       if (!list.length) { $('editor').innerHTML = '<div class="card">No WhatsApp numbers found yet.</div>'; return; }
-      load(list[0].phone_id);
+      load(list[0].phone_id); loadInvites();
     } catch (e) { $('loginerr').textContent = e.message === 'Wrong admin key' ? 'That key is not correct.' : e.message; }
   }
 
@@ -200,6 +208,27 @@ td.n{text-align:right;white-space:nowrap}
     try { await api('/api/wa-config?phone_id=' + pid, { method: 'DELETE' }); msg('Reset to default settings', 'ok'); load(pid); } catch (e) { msg(e.message, 'bad'); }
   });
   $('biz').addEventListener('change', (e) => load(e.target.value));
+
+  // ---------- invites ----------
+  async function loadInvites() {
+    try {
+      const j = await api('/api/wa-invite');
+      $('invlist').innerHTML = j.invites.length ? '<table><tbody>' + j.invites.map((i) => `<tr><td>${esc(i.business_name)}<br><small>${esc(i.code)}</small></td><td>${i.used_at ? '✅ Connected ' + esc(i.number || '') : (Date.parse(i.expires_at) < Date.now() ? '⌛ Expired' : '⏳ Not used yet')}</td></tr>`).join('') + '</tbody></table>' : 'No invites yet.';
+    } catch (e) { $('invlist').textContent = e.message; }
+  }
+  $('invgo').addEventListener('click', async () => {
+    const name = $('invname').value.trim();
+    if (name.length < 2) { $('invout').innerHTML = '<p class="hint" style="color:var(--bad)">Enter the business name first.</p>'; return; }
+    try {
+      const j = await api('/api/wa-invite', { method: 'POST', body: JSON.stringify({ business_name: name }) });
+      const text = `Namaste 🙏 Your WhatsApp bot setup link for ${name}:\n${j.link}\n\nOpen it on a computer, click "My number is on the WhatsApp Business app" and follow the steps (about 2 minutes). The link works once and expires in 7 days.\n– Sudeep, SS Retail Services`;
+      $('invout').innerHTML = `<label>Invite link</label><input id="invlink" readonly value="${esc(j.link)}">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn" id="invcopy">Copy link</button>
+        <a class="btn" style="text-decoration:none;background:#25D366;border-color:#25D366;color:#05301f" href="https://wa.me/?text=${encodeURIComponent(text)}" target="_blank" rel="noopener">Send on WhatsApp</a></div>`;
+      $('invcopy').addEventListener('click', async () => { try { await navigator.clipboard.writeText(j.link); $('invcopy').textContent = 'Copied ✓'; } catch (e) { $('invlink').select(); } });
+      $('invname').value = ''; loadInvites();
+    } catch (e) { $('invout').innerHTML = `<p class="hint" style="color:var(--bad)">${esc(e.message)}</p>`; }
+  });
   $('go').addEventListener('click', login);
   $('key').addEventListener('keydown', (e) => { if (e.key === 'Enter') login(); });
 

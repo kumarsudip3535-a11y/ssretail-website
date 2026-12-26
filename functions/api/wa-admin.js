@@ -5,7 +5,7 @@
 //   DELETE /api/wa-config?phone_id=…      → remove saved settings (back to defaults)
 //   GET    /api/wa-leads[?phone_id=…]     → latest 200 leads
 //   GET    /api/wa-orders[?phone_id=…]    → latest 200 restaurant orders
-import { json, safeEqual } from '../_shared.js';
+import { json, safeEqual, randomHex } from '../_shared.js';
 import { ensureSchema } from '../bot/store.js';
 import { getConfig, defaultConfig } from '../bot/configs.js';
 
@@ -112,5 +112,30 @@ export const orders = {
       const { results } = await q.all();
       return json(200, { count: results.length, orders: results.map((o) => ({ ...o, items: JSON.parse(o.items || '[]') })) });
     } catch (e) { return json(200, { count: 0, orders: [] }); }
+  }
+};
+
+// Invite links for new clients: POST {business_name} → one-time link valid 7 days. GET → recent invites.
+export const invites = {
+  async onRequest({ request, env }) {
+    if (!allowed(env, request)) return json(401, { error: 'Wrong admin key' });
+    if (request.method === 'POST') {
+      let b = {}; try { b = await request.json(); } catch (e) { /* empty */ }
+      const name = String(b.business_name || '').trim().slice(0, 80);
+      if (name.length < 2) return json(400, { error: 'Enter the business name' });
+      const code = randomHex(6).toUpperCase();
+      const now = Date.now();
+      const inv = { business_name: name, created_at: new Date(now).toISOString(), expires_at: new Date(now + 7 * 864e5).toISOString() };
+      await env.CLIENTS.put('invite:' + code, JSON.stringify(inv), { expirationTtl: 90 * 86400 });
+      return json(200, { ok: true, code, link: 'https://ssretailservices.in/connect?invite=' + code, ...inv });
+    }
+    const page = await env.CLIENTS.list({ prefix: 'invite:' });
+    const out = [];
+    for (const k of page.keys.slice(0, 50)) {
+      const v = JSON.parse((await env.CLIENTS.get(k.name)) || '{}');
+      out.push({ code: k.name.slice(7), ...v });
+    }
+    out.sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)));
+    return json(200, { invites: out });
   }
 };

@@ -39,6 +39,14 @@ export async function onRequestPost({ request, env }) {
   const code = String(b.code || '');
   if (!/^[\w\-.#]{10,1200}$/.test(code)) return json(400, { ok: false, error: 'Signup code missing. Please try again.' });
 
+  // Only businesses with a personal invite link from SS Retail Services can connect
+  const inviteCode = String(b.invite || '');
+  const inviteRaw = /^[A-Za-z0-9]{8,20}$/.test(inviteCode) && env.CLIENTS ? await env.CLIENTS.get('invite:' + inviteCode) : null;
+  let invite = null; try { invite = inviteRaw ? JSON.parse(inviteRaw) : null; } catch (e) { invite = null; }
+  if (!invite || invite.used_at || Date.parse(invite.expires_at) < Date.now()) {
+    return json(403, { ok: false, error: 'This signup link is invalid, expired or already used. Please contact SS Retail Services on WhatsApp +91 99057 19715 for a new link.' });
+  }
+
   const event = clean(b.event, 60);
   const coexist = event === 'FINISH_WHATSAPP_BUSINESS_APP_ONBOARDING' || b.mode === 'existing';
   let wabaId = id(b.waba_id);
@@ -109,7 +117,7 @@ export async function onRequestPost({ request, env }) {
     mode: coexist ? 'existing_whatsapp_business_app' : 'new_cloud_api_number',
     display_phone_number: info.display_phone_number || '',
     verified_name: info.verified_name || '',
-    business_name: clean(b.business_name, 100),
+    business_name: clean(b.business_name, 100) || invite.business_name || '',
     contact_name: clean(b.contact_name, 80),
     contact_phone: clean(b.contact_phone, 20),
     token,                       // business token — server side only, never returned to the browser
@@ -120,7 +128,13 @@ export async function onRequestPost({ request, env }) {
     sync,
     onboarded_at: now
   };
-  if (env.CLIENTS) await env.CLIENTS.put('client:' + phoneId, JSON.stringify(record));
+  record.invite = inviteCode;
+  record.invited_as = invite.business_name || '';
+  if (env.CLIENTS) {
+    await env.CLIENTS.put('client:' + phoneId, JSON.stringify(record));
+    // the invite link works only once
+    await env.CLIENTS.put('invite:' + inviteCode, JSON.stringify({ ...invite, used_at: now, phone_number_id: phoneId, number: record.display_phone_number }), { expirationTtl: 90 * 86400 });
+  }
   else console.warn('CLIENTS KV not bound; client not saved', phoneId, wabaId);
   console.log('onboarded', record.mode, record.display_phone_number, steps.join(','));
 

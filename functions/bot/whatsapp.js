@@ -7,6 +7,8 @@ export async function tokenFor(env, phoneId) {
     const raw = await env.CLIENTS.get('client:' + phoneId);
     if (raw) { try { const c = JSON.parse(raw); if (c.token) return { token: c.token, client: c }; } catch (e) { /* ignore */ } }
   }
+  // Unknown numbers (not connected through an invite) get no token, so the bot stays silent for them
+  if (env.WA_PHONE_ID && phoneId !== env.WA_PHONE_ID) return { token: '', client: null };
   return { token: env.WA_TOKEN || '', client: null };
 }
 

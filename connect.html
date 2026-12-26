@@ -106,6 +106,10 @@ footer{max-width:760px;margin:0 auto;padding-block:0 32px;font-size:13.5px;color
 <script>
 {
   const APP_ID = '1550545380188060';
+  const INVITE = (new URLSearchParams(location.search).get('invite') || '').replace(/[^A-Za-z0-9]/g, '');
+  if (!INVITE) {
+    document.querySelector('.choices').innerHTML = '<div class="choice" style="cursor:default"><span><b>You need an invite link</b><span>This page works only with a personal signup link from SS Retail Services. Message us on WhatsApp at +91 99057 19715 to get yours.</span></span></div><a class="choice primary" href="https://wa.me/919905719715?text=Hi%2C%20I%20want%20to%20connect%20my%20WhatsApp%20bot" style="text-decoration:none"><span><b>Ask for my link on WhatsApp</b><span>We usually reply within a few hours.</span></span></a>';
+  }
   const CONFIG_ID = '1744083160667059';
   const $ = (id) => document.getElementById(id);
   const statusEl = $('status');
@@ -148,7 +152,7 @@ footer{max-width:760px;margin:0 auto;padding-block:0 32px;font-size:13.5px;color
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           code, mode, event: s.event || '', waba_id: s.waba_id || '', phone_number_id: s.phone_number_id || '', business_id: s.business_id || '',
-          business_name: $('bn').value, contact_name: $('cn').value, contact_phone: $('cp').value
+          business_name: $('bn').value, contact_name: $('cn').value, contact_phone: $('cp').value, invite: INVITE
         })
       });
       const out = await r.json().catch(() => ({}));
