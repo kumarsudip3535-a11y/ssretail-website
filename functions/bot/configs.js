@@ -81,8 +81,15 @@ export const PHONE_CONFIGS = {
   // '1234567890123456': BIRYANI_GHARANA,
 };
 
+// WhatsApp number (last 10 digits) → settings, used when the phone_number_id isn't known yet
+export const NUMBER_CONFIGS = {
+  '7050556791': BIRYANI_GHARANA
+};
+
 export async function getConfig(env, phoneId, client) {
   if (PHONE_CONFIGS[phoneId]) return PHONE_CONFIGS[phoneId];
+  const digits = String((client && client.display_phone_number) || '').replace(/\D/g, '').slice(-10);
+  if (digits && NUMBER_CONFIGS[digits]) return NUMBER_CONFIGS[digits];
   if (env.CLIENTS) {
     const saved = await env.CLIENTS.get('config:' + phoneId);
     if (saved) { try { return { ...genericConfig(), ...JSON.parse(saved) }; } catch (e) { /* bad JSON: ignore */ } }
