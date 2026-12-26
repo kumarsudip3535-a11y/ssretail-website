@@ -68,6 +68,7 @@ td.n{text-align:right;white-space:nowrap}
       <button class="btn o" id="invgo" style="margin-top:12px">Create invite link</button>
       <div id="invout"></div>
       <details style="margin-top:12px"><summary style="cursor:pointer;color:var(--mute);font-weight:600">Previous invites</summary><div id="invlist" class="hint">Loading…</div></details>
+      <details style="margin-top:12px" open><summary style="cursor:pointer;color:var(--mute);font-weight:600">Online purchases</summary><div id="buylist" class="hint">Loading…</div></details>
     </div>
     <div id="editor"></div>
     <div class="card" id="recent"></div>
@@ -105,7 +106,7 @@ td.n{text-align:right;white-space:nowrap}
       $('login').classList.add('hidden'); $('app').classList.remove('hidden'); $('savebar').classList.remove('hidden');
       $('biz').innerHTML = list.map((b) => `<option value="${b.phone_id}">${esc(b.name)} — ${esc(b.number)}</option>`).join('');
       if (!list.length) { $('editor').innerHTML = '<div class="card">No WhatsApp numbers found yet.</div>'; return; }
-      load(list[0].phone_id); loadInvites();
+      load(list[0].phone_id); loadInvites(); loadPurchases();
     } catch (e) { $('loginerr').textContent = e.message === 'Wrong admin key' ? 'That key is not correct.' : e.message; }
   }
 
@@ -210,6 +211,13 @@ td.n{text-align:right;white-space:nowrap}
   $('biz').addEventListener('change', (e) => load(e.target.value));
 
   // ---------- invites ----------
+  async function loadPurchases() {
+    try {
+      const j = await api('/api/wa-purchases');
+      const paid = j.purchases.filter((p) => p.status === 'paid');
+      $('buylist').innerHTML = paid.length ? '<table><tbody>' + paid.map((p) => `<tr><td>${esc(p.business)}<br><small>${esc(p.name)} · +91 ${esc(p.phone)}</small></td><td>${esc(p.plan)}<br><small>${new Date(p.paid_at).toLocaleString('en-IN')}</small></td><td class="n">₹${p.amount}<br><span class="pill paid">paid</span></td></tr>`).join('') + '</tbody></table>' : 'No online purchases yet.';
+    } catch (e) { $('buylist').textContent = e.message; }
+  }
   async function loadInvites() {
     try {
       const j = await api('/api/wa-invite');

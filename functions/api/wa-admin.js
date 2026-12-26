@@ -8,6 +8,7 @@
 import { json, safeEqual, randomHex } from '../_shared.js';
 import { ensureSchema } from '../bot/store.js';
 import { getConfig, defaultConfig } from '../bot/configs.js';
+import { listPurchases } from './buy.js';
 
 function allowed(env, request) {
   const url = new URL(request.url);
@@ -137,5 +138,12 @@ export const invites = {
     }
     out.sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)));
     return json(200, { invites: out });
+  }
+};
+
+export const purchases = {
+  async onRequest({ request, env }) {
+    if (!allowed(env, request)) return json(401, { error: 'Wrong admin key' });
+    return json(200, { purchases: await listPurchases(env) });
   }
 };
