@@ -1,6 +1,6 @@
 // Restaurant ordering on WhatsApp: menu → cart → delivery/pickup → Razorpay payment link → confirmation.
 // Settings come from the business config (type: 'restaurant'):
-//   menu: [{ category, items: [{ name, price, desc? }] }], delivery_fee, free_delivery_above, min_order,
+//   menu: [{ category, items: [{ name, price, desc?, img? }] }], delivery_fee, free_delivery_above, min_order,
 //   delivery_area, hours, razorpay: 'BG' → uses secrets RZP_BG_KEY_ID / RZP_BG_KEY_SECRET
 //   (no razorpay prefix → RAZORPAY_KEY_ID / RAZORPAY_KEY_SECRET).
 // Money goes to the Razorpay account whose keys are used — use the restaurant's own keys for clients.
@@ -130,7 +130,7 @@ export async function handleRestaurant(env, { db, token, phoneId, cfg, msg, s, f
     const it = findItem(cfg, id.slice(5));
     if (it) {
       a.pending = it.key; a.state = 'qty'; await save();
-      return sendButtons(token, phoneId, msg.from, `*${it.name}* — ${rs(it.price)}\nHow many?`, [{ id: 'qty_1', title: '1' }, { id: 'qty_2', title: '2' }, { id: 'qty_3', title: '3' }]);
+      return sendButtons(token, phoneId, msg.from, `*${it.name}* — ${rs(it.price)}${it.desc ? '\n' + it.desc : ''}\nHow many?`, [{ id: 'qty_1', title: '1' }, { id: 'qty_2', title: '2' }, { id: 'qty_3', title: '3' }], it.img ? SITE + it.img : undefined);
     }
   }
 

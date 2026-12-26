@@ -87,7 +87,7 @@ export const config = {
     let cfg; try { cfg = await request.json(); } catch (e) { return json(400, { error: 'Invalid JSON' }); }
     const err = validate(cfg);
     if (err) return json(400, { error: err });
-    if (cfg.type === 'restaurant') cfg.menu = cfg.menu.map((c) => ({ category: String(c.category).trim().slice(0, 24), items: c.items.map((it) => ({ name: String(it.name).trim().slice(0, 24), price: Math.round(Number(it.price)), ...(String(it.desc || '').trim() ? { desc: String(it.desc).trim().slice(0, 60) } : {}) })) }));
+    if (cfg.type === 'restaurant') cfg.menu = cfg.menu.map((c) => ({ category: String(c.category).trim().slice(0, 24), items: c.items.map((it) => ({ name: String(it.name).trim().slice(0, 24), price: Math.round(Number(it.price)), ...(String(it.desc || '').trim() ? { desc: String(it.desc).trim().slice(0, 60) } : {}), ...(/^\/img\/[a-f0-9]{24}\.(jpg|png|webp)$/.test(String(it.img || '')) ? { img: it.img } : {}) })) }));
     await env.CLIENTS.put('config:' + pid, JSON.stringify(cfg));
     return json(200, { ok: true });
   }

@@ -28,7 +28,10 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--o2);border-color
 .cathead{display:flex;gap:8px;align-items:center}
 .cathead input{font-weight:700}
 .items{margin-top:10px;display:grid;gap:8px}
-.it{display:grid;grid-template-columns:minmax(0,2fr) 110px minmax(0,2fr) auto;gap:8px;align-items:center}
+.it{display:grid;grid-template-columns:52px minmax(0,2fr) 110px minmax(0,2fr) auto;gap:8px;align-items:center}
+.ph{width:52px;height:44px;border:1px dashed var(--line,#ccc);border-radius:10px;display:flex;align-items:center;justify-content:center;cursor:pointer;overflow:hidden;position:relative;font-size:20px;background:#fafafa}
+.ph img{width:100%;height:100%;object-fit:cover}.ph input{display:none}.ph.busy{opacity:.5}
+.phx{position:absolute;top:1px;right:1px;background:#fff;border-radius:50%;width:16px;height:16px;font-size:11px;line-height:16px;text-align:center;color:#c00;box-shadow:0 0 2px #0005}
 .it .pr{position:relative}.it .pr input{padding-left:24px;text-align:right}.it .pr::before{content:"₹";position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--mute)}
 .hint{font-size:13.5px;color:var(--mute);margin:6px 0 0}
 .step{border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0;background:#fbfbfd}
@@ -40,7 +43,7 @@ table{width:100%;border-collapse:collapse;font-size:14.5px}th,td{text-align:left
 td.n{text-align:right;white-space:nowrap}
 .pill{font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px}.pill.paid{background:#e3f4e8;color:var(--ok)}.pill.pending{background:#fff4d6;color:#8a6100}.pill.hot{background:#fde3d9;color:#b3360b}
 .hidden{display:none}
-@media(max-width:620px){.it{grid-template-columns:minmax(0,1fr) 96px auto}.it .ds{grid-column:1/-1;order:5}table{font-size:13px}}
+@media(max-width:620px){.it{grid-template-columns:52px minmax(0,1fr) 96px auto}.it .ds{grid-column:1/-1;order:5}table{font-size:13px}}
 </style>
 </head>
 <body>
@@ -174,7 +177,7 @@ td.n{text-align:right;white-space:nowrap}
 
   const catHtml = (c, ci) => `<div class="cat" data-ci="${ci}"><div class="cathead"><input data-cat="${ci}" value="${esc(c.category)}" maxlength="24" placeholder="Category name">
     <button class="btn s x" data-a="delcat" data-ci="${ci}" title="Delete category">Delete</button></div>
-    <div class="items">${c.items.map((it, ii) => `<div class="it"><input data-it="${ci}.${ii}.name" value="${esc(it.name)}" maxlength="24" placeholder="Item name">
+    <div class="items">${c.items.map((it, ii) => `<div class="it"><label class="ph" title="${it.img ? 'Change photo' : 'Add photo'}">${it.img ? `<img src="${esc(it.img)}" alt=""><span class="phx" data-a="delimg" data-ci="${ci}" data-ii="${ii}" title="Remove photo">✕</span>` : '📷'}<input type="file" accept="image/*" data-photo="${ci}.${ii}"></label><input data-it="${ci}.${ii}.name" value="${esc(it.name)}" maxlength="24" placeholder="Item name">
       <div class="pr"><input data-it="${ci}.${ii}.price" type="number" min="1" inputmode="numeric" value="${esc(it.price)}"></div>
       <input class="ds" data-it="${ci}.${ii}.desc" value="${esc(it.desc || '')}" maxlength="60" placeholder="Short note (optional), e.g. Half · serves 1">
       <button class="btn s x" data-a="delit" data-ci="${ci}" data-ii="${ii}" aria-label="Delete item">✕</button></div>`).join('')}</div>
@@ -197,6 +200,26 @@ td.n{text-align:right;white-space:nowrap}
     else if (d.list) cfg[d.list] = t.value.split('\n').map((x) => x.trim()).filter(Boolean);
     msg('Unsaved changes', '');
   });
+  // menu photos: shrink to 800px JPEG in the browser, upload, then remember the link (saved with "Save changes")
+  async function shrink(file) {
+    const bmp = await createImageBitmap(file);
+    const s = Math.min(1, 800 / Math.max(bmp.width, bmp.height));
+    const c = document.createElement('canvas'); c.width = Math.round(bmp.width * s); c.height = Math.round(bmp.height * s);
+    c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+    return new Promise((res) => c.toBlob(res, 'image/jpeg', 0.82));
+  }
+  $('editor').addEventListener('change', async (e) => {
+    const t = e.target; if (!t.dataset.photo || !t.files || !t.files[0]) return;
+    const [ci, ii] = t.dataset.photo.split('.').map(Number);
+    t.closest('.ph').classList.add('busy'); msg('Uploading photo…', '');
+    try {
+      const blob = await shrink(t.files[0]);
+      const r = await fetch('/api/wa-img', { method: 'POST', headers: { 'X-Admin-Key': KEY, 'Content-Type': 'image/jpeg' }, body: blob });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(j.error || ('Error ' + r.status));
+      cfg.menu[ci].items[ii].img = j.url; render(); msg('Photo added — tap "Save changes" to put it live', '');
+    } catch (err) { t.closest('.ph').classList.remove('busy'); msg('Photo upload failed: ' + err.message, 'bad'); }
+  });
   $('editor').addEventListener('change', (e) => { if (e.target.dataset.st && e.target.dataset.st.endsWith('.type')) render(); });
   $('editor').addEventListener('click', (e) => {
     const b = e.target.closest('[data-a]'); if (!b) return;
@@ -205,6 +228,7 @@ td.n{text-align:right;white-space:nowrap}
     if (a === 'delcat' && confirmDel('this category and its items')) cfg.menu.splice(ci, 1);
     if (a === 'addit') { if (cfg.menu[ci].items.length >= 10) return msg('Maximum 10 items per category', 'bad'); cfg.menu[ci].items.push({ name: '', price: '' }); }
     if (a === 'delit') cfg.menu[ci].items.splice(ii, 1);
+    if (a === 'delimg') { e.preventDefault(); delete cfg.menu[ci].items[ii].img; }
     if (a === 'addstep') cfg.steps.push({ key: 'q' + (cfg.steps.length + 1), ask: '', type: 'text' });
     if (a === 'delstep' && confirmDel('this question')) cfg.steps.splice(si, 1);
     if (a === 'up' && si > 0) [cfg.steps[si - 1], cfg.steps[si]] = [cfg.steps[si], cfg.steps[si - 1]];

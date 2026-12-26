@@ -56,9 +56,9 @@ export async function markRead(token, phoneId, messageId) {
 }
 
 // Custom-id buttons (max 3) and lists (max 10 rows) for flows like restaurant ordering.
-export const sendButtons = (token, phoneId, to, text, buttons) => send(token, phoneId, {
+export const sendButtons = (token, phoneId, to, text, buttons, imageUrl) => send(token, phoneId, {
   to, type: 'interactive',
-  interactive: { type: 'button', body: { text: cut(text, 1024) },
+  interactive: { type: 'button', ...(imageUrl ? { header: { type: 'image', image: { link: imageUrl } } } : {}), body: { text: cut(text, 1024) },
     action: { buttons: buttons.slice(0, 3).map((b) => ({ type: 'reply', reply: { id: b.id, title: cut(b.title, 20) } })) } }
 });
 

@@ -10,6 +10,7 @@ import * as webhook from './functions/api/webhook.js';
 import { leads as waLeads, config as waConfig, businesses as waBusinesses, orders as waOrders, invites as waInvites, purchases as waPurchases, coupons as waCoupons } from './functions/api/wa-admin.js';
 import * as waHealth from './functions/api/wa-health.js';
 import * as payDone from './functions/api/pay-done.js';
+import * as waImg from './functions/api/wa-img.js';
 import { order as buyOrder, verify as buyVerify, coupon as buyCoupon } from './functions/api/buy.js';
 
 const routes = {
@@ -30,7 +31,8 @@ const routes = {
   '/api/buy-coupon': buyCoupon,
   '/api/wa-coupons': waCoupons,
   '/api/wa-health': waHealth,
-  '/api/pay-done': payDone
+  '/api/pay-done': payDone,
+  '/api/wa-img': waImg
 };
 
 export default {
@@ -42,6 +44,9 @@ export default {
     if (route) {
       return request.method === 'POST' && route.onRequestPost ? route.onRequestPost({ request, env, ctx }) : route.onRequest({ request, env, ctx });
     }
+
+    // menu photos uploaded from /admin
+    if (path.startsWith('/img/')) return waImg.serveImage(path.slice(5), env);
 
     // ssretailservices.in/png → PNG Connect web application
     if (path === '/png' || path.startsWith('/png/')) {
