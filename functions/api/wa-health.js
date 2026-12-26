@@ -44,7 +44,18 @@ export async function onRequest({ request, env }) {
         const c = JSON.parse((await env.CLIENTS.get(k.name)) || '{}');
         let saved = null;
         try { if (env.DB) saved = ((await env.DB.prepare('SELECT COUNT(*) AS n FROM contacts WHERE phone_id = ?').bind(c.phone_number_id).first()) || {}).n; } catch (e) { /* table may not exist yet */ }
-        out.connected_numbers.push({ phone_number_id: c.phone_number_id, number: c.display_phone_number, name: c.verified_name || c.business_name, mode: c.mode, connected: c.onboarded_at, steps: c.steps, sync: c.sync, saved_contacts: saved });
+        let live = null;
+        if (c.token && c.phone_number_id) {
+          live = {};
+          const g = async (path) => { try { const r = await fetch('https://graph.facebook.com/v25.0' + path, { headers: { Authorization: 'Bearer ' + c.token } }); const d = await r.json(); return d.error ? { error: d.error.message } : d; } catch (e) { return { error: String(e).slice(0, 120) }; } };
+          const ph = await g('/' + c.phone_number_id + '?fields=status,code_verification_status,quality_rating,platform_type,is_on_biz_app,throughput');
+          live.number = ph.error ? { error: ph.error } : { status: ph.status, platform: ph.platform_type, on_biz_app: ph.is_on_biz_app, quality: ph.quality_rating };
+          if (c.waba_id) {
+            const sa = await g('/' + c.waba_id + '/subscribed_apps');
+            live.webhook_subscribed = sa.error ? { error: sa.error } : (sa.data || []).map(a => (a.whatsapp_business_api_data || {}).name || (a.whatsapp_business_api_data || {}).id || 'app');
+          }
+        }
+        out.connected_numbers.push({ phone_number_id: c.phone_number_id, number: c.display_phone_number, name: c.verified_name || c.business_name, mode: c.mode, connected: c.onboarded_at, steps: c.steps, sync: c.sync, saved_contacts: saved, live });
       }
     } catch (e) { out.clients_error = String(e).slice(0, 200); }
   }
