@@ -86,14 +86,20 @@ export const NUMBER_CONFIGS = {
   '7050556791': BIRYANI_GHARANA
 };
 
-export async function getConfig(env, phoneId, client) {
+// Settings saved from /admin win; otherwise the defaults written in this file.
+export function defaultConfig(env, phoneId, client) {
   if (PHONE_CONFIGS[phoneId]) return PHONE_CONFIGS[phoneId];
   const digits = String((client && client.display_phone_number) || '').replace(/\D/g, '').slice(-10);
   if (digits && NUMBER_CONFIGS[digits]) return NUMBER_CONFIGS[digits];
-  if (env.CLIENTS) {
-    const saved = await env.CLIENTS.get('config:' + phoneId);
-    if (saved) { try { return { ...genericConfig(), ...JSON.parse(saved) }; } catch (e) { /* bad JSON: ignore */ } }
-  }
   if (!client || (env.WA_PHONE_ID && phoneId === env.WA_PHONE_ID)) return DEFAULT_CONFIG;
   return genericConfig(client.verified_name || client.business_name);
+}
+
+export async function getConfig(env, phoneId, client) {
+  const base = defaultConfig(env, phoneId, client);
+  if (env.CLIENTS) {
+    const saved = await env.CLIENTS.get('config:' + phoneId);
+    if (saved) { try { return { ...base, ...JSON.parse(saved) }; } catch (e) { /* bad JSON: ignore */ } }
+  }
+  return base;
 }

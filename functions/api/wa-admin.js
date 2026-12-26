@@ -1,36 +1,116 @@
-// Owner tools (need ?key=ADMIN_KEY):
-//   GET  /api/wa-leads?key=…[&phone_id=…]           → latest 200 leads
-//   GET  /api/wa-config?key=…&phone_id=…              → a number's bot settings
-//   POST /api/wa-config?key=…&phone_id=…  (JSON body) → save a number's bot settings
+// Owner tools for /admin. Send the ADMIN_KEY in the "X-Admin-Key" header (or ?key=).
+//   GET    /api/wa-businesses             → numbers the bot runs on, with names
+//   GET    /api/wa-config?phone_id=…      → a number's current bot settings
+//   POST   /api/wa-config?phone_id=…      → save settings (JSON body)
+//   DELETE /api/wa-config?phone_id=…      → remove saved settings (back to defaults)
+//   GET    /api/wa-leads[?phone_id=…]     → latest 200 leads
+//   GET    /api/wa-orders[?phone_id=…]    → latest 200 restaurant orders
 import { json, safeEqual } from '../_shared.js';
 import { ensureSchema } from '../bot/store.js';
-import { getConfig } from '../bot/configs.js';
+import { getConfig, defaultConfig } from '../bot/configs.js';
 
-const allowed = (env, url) => { const k = url.searchParams.get('key') || ''; return env.ADMIN_KEY && k.length >= 12 && safeEqual(k, env.ADMIN_KEY); };
+function allowed(env, request) {
+  const url = new URL(request.url);
+  const k = request.headers.get('x-admin-key') || url.searchParams.get('key') || '';
+  return !!env.ADMIN_KEY && k.length >= 12 && safeEqual(k, env.ADMIN_KEY);
+}
+const pidOf = (request) => { const p = new URL(request.url).searchParams.get('phone_id') || ''; return /^\d{5,25}$/.test(p) ? p : ''; };
+
+async function clientRecord(env, pid) {
+  if (!env.CLIENTS) return null;
+  const raw = await env.CLIENTS.get('client:' + pid);
+  try { return raw ? JSON.parse(raw) : null; } catch (e) { return null; }
+}
+
+export const businesses = {
+  async onRequest({ request, env }) {
+    if (!allowed(env, request)) return json(401, { error: 'Wrong admin key' });
+    const list = [];
+    if (env.WA_PHONE_ID) {
+      const cfg = await getConfig(env, env.WA_PHONE_ID, null);
+      list.push({ phone_id: env.WA_PHONE_ID, name: cfg.business_name, number: 'SS Retail bot number', type: cfg.type || 'leads' });
+    }
+    if (env.CLIENTS) {
+      const page = await env.CLIENTS.list({ prefix: 'client:' });
+      for (const k of page.keys) {
+        const c = JSON.parse((await env.CLIENTS.get(k.name)) || '{}');
+        if (!c.phone_number_id || c.phone_number_id === env.WA_PHONE_ID) continue;
+        const cfg = await getConfig(env, c.phone_number_id, c);
+        list.push({ phone_id: c.phone_number_id, name: cfg.business_name || c.verified_name, number: c.display_phone_number || '', type: cfg.type || 'leads' });
+      }
+    }
+    return json(200, { businesses: list });
+  }
+};
+
+function validate(cfg) {
+  if (!cfg || typeof cfg !== 'object') return 'Invalid settings';
+  if (!String(cfg.business_name || '').trim()) return 'Business name is required';
+  if (!String(cfg.welcome || '').trim()) return 'Welcome message is required';
+  if (cfg.type === 'restaurant') {
+    if (!Array.isArray(cfg.menu) || !cfg.menu.length) return 'Add at least one menu category';
+    if (cfg.menu.length > 10) return 'Maximum 10 categories (WhatsApp limit)';
+    for (const c of cfg.menu) {
+      if (!String(c.category || '').trim()) return 'Every category needs a name';
+      if (!Array.isArray(c.items) || !c.items.length) return `Category "${c.category}" has no items`;
+      if (c.items.length > 10) return `Category "${c.category}" has more than 10 items (WhatsApp limit)`;
+      for (const it of c.items) {
+        if (!String(it.name || '').trim()) return `An item in "${c.category}" has no name`;
+        if (!(Number(it.price) > 0)) return `"${it.name}" needs a price above 0`;
+      }
+    }
+  } else {
+    if (!Array.isArray(cfg.steps) || !cfg.steps.length) return 'Add at least one question';
+    for (const st of cfg.steps) {
+      if (!String(st.ask || '').trim() || !String(st.key || '').trim()) return 'Every question needs text';
+      if ((st.type === 'list' || st.type === 'buttons') && !(st.options && st.options.length)) return `"${st.ask}" needs options`;
+      if (st.type === 'buttons' && st.options.length > 3) return `"${st.ask}": buttons allow max 3 options (use List for more)`;
+      if (st.type === 'list' && st.options.length > 10) return `"${st.ask}": max 10 options`;
+    }
+  }
+  return '';
+}
+
+export const config = {
+  async onRequest({ request, env }) {
+    if (!allowed(env, request)) return json(401, { error: 'Wrong admin key' });
+    const pid = pidOf(request);
+    if (!pid) return json(400, { error: 'phone_id needed' });
+    const client = await clientRecord(env, pid);
+    if (request.method === 'GET') {
+      const saved = env.CLIENTS && await env.CLIENTS.get('config:' + pid);
+      return json(200, { config: await getConfig(env, pid, client), customised: !!saved });
+    }
+    if (request.method === 'DELETE') { await env.CLIENTS.delete('config:' + pid); return json(200, { ok: true, config: defaultConfig(env, pid, client) }); }
+    if (request.method !== 'POST') return json(405, { error: 'Method not allowed' });
+    let cfg; try { cfg = await request.json(); } catch (e) { return json(400, { error: 'Invalid JSON' }); }
+    const err = validate(cfg);
+    if (err) return json(400, { error: err });
+    if (cfg.type === 'restaurant') cfg.menu = cfg.menu.map((c) => ({ category: String(c.category).trim().slice(0, 24), items: c.items.map((it) => ({ name: String(it.name).trim().slice(0, 24), price: Math.round(Number(it.price)), ...(String(it.desc || '').trim() ? { desc: String(it.desc).trim().slice(0, 60) } : {}) })) }));
+    await env.CLIENTS.put('config:' + pid, JSON.stringify(cfg));
+    return json(200, { ok: true });
+  }
+};
 
 export const leads = {
   async onRequest({ request, env }) {
-    const url = new URL(request.url);
-    if (!allowed(env, url)) return json(401, { error: 'Not allowed' });
+    if (!allowed(env, request)) return json(401, { error: 'Wrong admin key' });
     await ensureSchema(env.DB);
-    const pid = url.searchParams.get('phone_id');
+    const pid = pidOf(request);
     const q = pid ? env.DB.prepare('SELECT * FROM leads WHERE phone_id = ? ORDER BY id DESC LIMIT 200').bind(pid) : env.DB.prepare('SELECT * FROM leads ORDER BY id DESC LIMIT 200');
     const { results } = await q.all();
     return json(200, { count: results.length, leads: results.map((r) => ({ ...r, answers: JSON.parse(r.answers || '{}') })) });
   }
 };
 
-export const config = {
+export const orders = {
   async onRequest({ request, env }) {
-    const url = new URL(request.url);
-    if (!allowed(env, url)) return json(401, { error: 'Not allowed' });
-    const pid = url.searchParams.get('phone_id') || '';
-    if (!/^\d{5,25}$/.test(pid)) return json(400, { error: 'phone_id needed' });
-    if (request.method === 'GET') return json(200, await getConfig(env, pid, null));
-    if (request.method !== 'POST') return json(405, { error: 'Method not allowed' });
-    let cfg; try { cfg = await request.json(); } catch (e) { return json(400, { error: 'Invalid JSON' }); }
-    if (!cfg || !Array.isArray(cfg.steps) || !cfg.steps.length) return json(400, { error: 'steps[] required' });
-    await env.CLIENTS.put('config:' + pid, JSON.stringify(cfg));
-    return json(200, { ok: true });
+    if (!allowed(env, request)) return json(401, { error: 'Wrong admin key' });
+    const pid = pidOf(request);
+    try {
+      const q = pid ? env.DB.prepare('SELECT * FROM orders WHERE phone_id = ? ORDER BY created_at DESC LIMIT 200').bind(pid) : env.DB.prepare('SELECT * FROM orders ORDER BY created_at DESC LIMIT 200');
+      const { results } = await q.all();
+      return json(200, { count: results.length, orders: results.map((o) => ({ ...o, items: JSON.parse(o.items || '[]') })) });
+    } catch (e) { return json(200, { count: 0, orders: [] }); }
   }
 };

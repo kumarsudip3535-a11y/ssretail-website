@@ -7,7 +7,7 @@ import * as verifyPayment from './functions/api/verify-payment.js';
 import * as waOnboard from './functions/api/wa-onboard.js';
 import * as waClients from './functions/api/wa-clients.js';
 import * as webhook from './functions/api/webhook.js';
-import { leads as waLeads, config as waConfig } from './functions/api/wa-admin.js';
+import { leads as waLeads, config as waConfig, businesses as waBusinesses, orders as waOrders } from './functions/api/wa-admin.js';
 import * as waHealth from './functions/api/wa-health.js';
 import * as payDone from './functions/api/pay-done.js';
 
@@ -20,6 +20,8 @@ const routes = {
   '/api/webhook': webhook,
   '/api/wa-leads': waLeads,
   '/api/wa-config': waConfig,
+  '/api/wa-businesses': waBusinesses,
+  '/api/wa-orders': waOrders,
   '/api/wa-health': waHealth,
   '/api/pay-done': payDone
 };
