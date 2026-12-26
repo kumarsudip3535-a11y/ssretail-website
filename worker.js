@@ -7,10 +7,10 @@ import * as verifyPayment from './functions/api/verify-payment.js';
 import * as waOnboard from './functions/api/wa-onboard.js';
 import * as waClients from './functions/api/wa-clients.js';
 import * as webhook from './functions/api/webhook.js';
-import { leads as waLeads, config as waConfig, businesses as waBusinesses, orders as waOrders, invites as waInvites, purchases as waPurchases } from './functions/api/wa-admin.js';
+import { leads as waLeads, config as waConfig, businesses as waBusinesses, orders as waOrders, invites as waInvites, purchases as waPurchases, coupons as waCoupons } from './functions/api/wa-admin.js';
 import * as waHealth from './functions/api/wa-health.js';
 import * as payDone from './functions/api/pay-done.js';
-import { order as buyOrder, verify as buyVerify } from './functions/api/buy.js';
+import { order as buyOrder, verify as buyVerify, coupon as buyCoupon } from './functions/api/buy.js';
 
 const routes = {
   '/api/create-order': createOrder,
@@ -27,6 +27,8 @@ const routes = {
   '/api/wa-purchases': waPurchases,
   '/api/buy-order': buyOrder,
   '/api/buy-verify': buyVerify,
+  '/api/buy-coupon': buyCoupon,
+  '/api/wa-coupons': waCoupons,
   '/api/wa-health': waHealth,
   '/api/pay-done': payDone
 };

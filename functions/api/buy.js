@@ -15,7 +15,37 @@ const clean = (v, max) => String(v == null ? '' : v).replace(/[\u0000-\u001f\u00
 async function ensure(db) {
   await db.prepare(`CREATE TABLE IF NOT EXISTS purchases (id TEXT PRIMARY KEY, plan TEXT, amount INTEGER, business TEXT, name TEXT, phone TEXT, email TEXT,
     order_id TEXT, payment_id TEXT, status TEXT, invite TEXT, created_at TEXT, paid_at TEXT)`).run();
+  for (const col of ['coupon TEXT', 'discount INTEGER', 'list_price INTEGER']) {
+    try { await db.prepare('ALTER TABLE purchases ADD COLUMN ' + col).run(); } catch (e) { /* already there */ }
+  }
 }
+
+// ---------- coupons (KV "coupon:CODE") ----------
+// { type: 'percent' | 'flat', value, plans: ['bot','combo','website'] (empty = all), max_uses, uses, expires_at, active, note }
+export async function checkCoupon(env, rawCode, planKey) {
+  const code = String(rawCode || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 20);
+  if (!code) return { error: 'Enter a coupon code.' };
+  const raw = env.CLIENTS && await env.CLIENTS.get('coupon:' + code);
+  let c = null; try { c = raw ? JSON.parse(raw) : null; } catch (e) { c = null; }
+  if (!c || c.active === false) return { error: 'This coupon code is not valid.' };
+  if (c.expires_at && Date.parse(c.expires_at) < Date.now()) return { error: 'This coupon has expired.' };
+  if (c.max_uses && (c.uses || 0) >= c.max_uses) return { error: 'This coupon has already been used the maximum number of times.' };
+  if (Array.isArray(c.plans) && c.plans.length && !c.plans.includes(planKey)) return { error: 'This coupon is not valid for this package.' };
+  const plan = PLANS[planKey];
+  if (!plan) return { error: 'Choose a package.' };
+  let discount = c.type === 'percent' ? Math.round(plan.amount * Math.min(100, Number(c.value) || 0) / 100) : Math.round(Number(c.value) || 0);
+  discount = Math.max(0, Math.min(discount, plan.amount - 1)); // Razorpay needs at least ₹1
+  return { code, coupon: c, discount, final: plan.amount - discount, label: c.type === 'percent' ? `${c.value}% off` : `₹${Number(c.value).toLocaleString('en-IN')} off` };
+}
+
+export const coupon = {
+  async onRequest({ request, env }) {
+    const q = new URL(request.url).searchParams;
+    const r = await checkCoupon(env, q.get('code'), q.get('plan'));
+    if (r.error) return json(400, { error: r.error });
+    return json(200, { code: r.code, discount: r.discount, final: r.final, label: r.label });
+  }
+};
 
 export const order = {
   async onRequest({ request, env }) {
@@ -32,18 +62,24 @@ export const order = {
     if (!/^[6-9]\d{9}$/.test(phone)) return json(400, { error: 'Enter a valid 10-digit mobile number.' });
     if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return json(400, { error: 'Check the email address.' });
     if (!b.agree) return json(400, { error: 'Please accept the terms to continue.' });
+    let amount = plan.amount, couponCode = '', discount = 0;
+    if (String(b.coupon || '').trim()) {
+      const c = await checkCoupon(env, b.coupon, b.plan);
+      if (c.error) return json(400, { error: c.error });
+      amount = c.final; couponCode = c.code; discount = c.discount;
+    }
 
     await ensure(env.DB);
     const id = 'AI-' + new Date(Date.now() + 330 * 60000).toISOString().slice(2, 10).replace(/-/g, '') + '-' + randomHex(3).toUpperCase();
     const res = await fetch('https://api.razorpay.com/v1/orders', {
       method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: basicAuth(keyId, secret) },
-      body: JSON.stringify({ amount: plan.amount * 100, currency: 'INR', receipt: id, notes: { purchase_id: id, package: plan.name, business, customer_name: name, mobile: '+91 ' + phone, email: email || '-' } })
+      body: JSON.stringify({ amount: amount * 100, currency: 'INR', receipt: id, notes: { purchase_id: id, package: plan.name, business, customer_name: name, mobile: '+91 ' + phone, email: email || '-', coupon: couponCode || '-', discount: String(discount) } })
     });
     const o = await res.json().catch(() => ({}));
     if (!res.ok || !o.id) { console.error('buy order failed', res.status, JSON.stringify(o).slice(0, 200)); return json(502, { error: 'Could not start the payment. Please try again in a minute.' }); }
-    await env.DB.prepare('INSERT INTO purchases (id, plan, amount, business, name, phone, email, order_id, status, created_at) VALUES (?,?,?,?,?,?,?,?,?,?)')
-      .bind(id, b.plan, plan.amount, business, name, phone, email, o.id, 'created', new Date().toISOString()).run();
-    return json(200, { keyId, orderId: o.id, amount: o.amount, currency: o.currency, purchaseId: id, plan: plan.name });
+    await env.DB.prepare('INSERT INTO purchases (id, plan, amount, business, name, phone, email, order_id, status, created_at, coupon, discount, list_price) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)')
+      .bind(id, b.plan, amount, business, name, phone, email, o.id, 'created', new Date().toISOString(), couponCode, discount, plan.amount).run();
+    return json(200, { keyId, orderId: o.id, amount: o.amount, currency: o.currency, purchaseId: id, plan: plan.name, discount });
   }
 };
 
@@ -76,11 +112,14 @@ export const verify = {
       await env.CLIENTS.put('invite:' + invite, JSON.stringify({ business_name: p.business, created_at: new Date(now).toISOString(), expires_at: new Date(now + 30 * 864e5).toISOString(), purchase_id: p.id }), { expirationTtl: 120 * 86400 });
     }
     await env.DB.prepare("UPDATE purchases SET status = 'paid', payment_id = ?, paid_at = ?, invite = ? WHERE id = ?").bind(paymentId, new Date().toISOString(), invite, p.id).run();
+    if (p.coupon && env.CLIENTS) {
+      try { const raw = await env.CLIENTS.get('coupon:' + p.coupon); if (raw) { const c = JSON.parse(raw); c.uses = (c.uses || 0) + 1; await env.CLIENTS.put('coupon:' + p.coupon, JSON.stringify(c)); } } catch (e) { /* ignore */ }
+    }
     return json(200, { ok: true, purchaseId: p.id, paymentId, amount: p.amount, plan: plan.name, invite: invite ? 'https://ssretailservices.in/connect?invite=' + invite : '' });
   }
 };
 
 export async function listPurchases(env) {
   await ensure(env.DB);
-  return (await env.DB.prepare('SELECT id, plan, amount, business, name, phone, email, status, payment_id, invite, created_at, paid_at FROM purchases ORDER BY created_at DESC LIMIT 100').all()).results;
+  return (await env.DB.prepare('SELECT id, plan, amount, business, name, phone, email, status, payment_id, invite, created_at, paid_at, coupon, discount, list_price FROM purchases ORDER BY created_at DESC LIMIT 100').all()).results;
 }

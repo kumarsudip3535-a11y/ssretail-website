@@ -147,3 +147,37 @@ export const purchases = {
     return json(200, { purchases: await listPurchases(env) });
   }
 };
+
+// Coupons: GET list · POST {code?, type, value, plans[], max_uses, days, note} create · POST {code, active:false} switch off
+export const coupons = {
+  async onRequest({ request, env }) {
+    if (!allowed(env, request)) return json(401, { error: 'Wrong admin key' });
+    if (request.method === 'POST') {
+      let b = {}; try { b = await request.json(); } catch (e) { /* empty */ }
+      if (b.code && b.active === false) {
+        const code = String(b.code).toUpperCase().replace(/[^A-Z0-9]/g, '');
+        const raw = await env.CLIENTS.get('coupon:' + code);
+        if (!raw) return json(404, { error: 'Coupon not found' });
+        await env.CLIENTS.put('coupon:' + code, JSON.stringify({ ...JSON.parse(raw), active: false }));
+        return json(200, { ok: true });
+      }
+      const code = (String(b.code || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 20)) || ('SS' + randomHex(3).toUpperCase());
+      if (code.length < 4) return json(400, { error: 'Code must be at least 4 letters/numbers' });
+      if (await env.CLIENTS.get('coupon:' + code)) return json(400, { error: 'This code already exists' });
+      const type = b.type === 'flat' ? 'flat' : 'percent';
+      const value = Math.round(Number(b.value));
+      if (!(value > 0) || (type === 'percent' && value > 90)) return json(400, { error: type === 'percent' ? 'Discount must be 1–90%' : 'Enter a discount amount in ₹' });
+      const plans = (Array.isArray(b.plans) ? b.plans : []).filter((p) => ['bot', 'combo', 'website'].includes(p));
+      const days = Math.max(0, Math.min(365, Math.round(Number(b.days) || 0)));
+      const c = { type, value, plans, max_uses: Math.max(0, Math.round(Number(b.max_uses) || 0)), uses: 0, active: true, note: String(b.note || '').slice(0, 80),
+        created_at: new Date().toISOString(), expires_at: days ? new Date(Date.now() + days * 864e5).toISOString() : '' };
+      await env.CLIENTS.put('coupon:' + code, JSON.stringify(c));
+      return json(200, { ok: true, code, ...c });
+    }
+    const page = await env.CLIENTS.list({ prefix: 'coupon:' });
+    const out = [];
+    for (const k of page.keys.slice(0, 100)) out.push({ code: k.name.slice(7), ...JSON.parse((await env.CLIENTS.get(k.name)) || '{}') });
+    out.sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)));
+    return json(200, { coupons: out });
+  }
+};

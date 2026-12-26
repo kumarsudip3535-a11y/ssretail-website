@@ -46,6 +46,11 @@ input[type=text],input[type=tel],input[type=email]{width:100%;min-height:48px;bo
 .done{text-align:center}.done .i{font-size:54px}
 .linkbox{display:flex;gap:8px;margin-top:10px}.linkbox input{flex:1;font-family:ui-monospace,Menlo,monospace;font-size:14px}
 .linkbox button{min-height:48px;padding:0 14px;border-radius:12px;border:1px solid var(--edge);background:rgba(255,255,255,.08);color:var(--paper);font:600 15px Figtree;cursor:pointer}
+.cp{display:flex;gap:8px;margin-top:6px}.cp input{flex:1;text-transform:uppercase}
+.cp button{min-height:48px;padding:0 16px;border-radius:12px;border:1px solid var(--edge);background:rgba(255,255,255,.08);color:var(--paper);font:600 15px Figtree;cursor:pointer}
+#cpmsg{font-size:14px;margin-top:6px;min-height:1px}#cpmsg.ok{color:var(--ok)}#cpmsg.bad{color:var(--bad)}
+.disc{display:flex;justify-content:space-between;color:var(--ok);font-weight:600;margin-top:8px}
+.strike{text-decoration:line-through;color:var(--haze);font-size:16px;margin-right:8px;font-family:Figtree}
 .steps{text-align:left;color:var(--soft);padding-left:20px}.steps li{margin:6px 0}
 [hidden]{display:none!important}
 </style>
@@ -71,7 +76,11 @@ input[type=text],input[type=tel],input[type=email]{width:100%;min-height:48px;bo
         <div><label for="ph">Mobile number</label><input type="tel" id="ph" inputmode="numeric" autocomplete="tel" maxlength="14" placeholder="10-digit mobile"></div>
         <div><label for="em">Email (for receipt, optional)</label><input type="email" id="em" autocomplete="email" maxlength="100"></div>
       </div>
+      <label for="cpcode">Coupon code (optional)</label>
+      <div class="cp"><input type="text" id="cpcode" maxlength="20" autocomplete="off" placeholder="e.g. DIWALI20"><button type="button" id="cpapply">Apply</button></div>
+      <div id="cpmsg" role="status"></div>
       <label class="agree"><input type="checkbox" id="ag"><span>I agree to the <a href="/terms" target="_blank">Terms</a> and <a href="/refund" target="_blank">Refund policy</a>. I understand the monthly fee is paid separately each month, and WhatsApp (Meta) message charges are billed by Meta directly.</span></label>
+      <div class="disc" id="discRow" hidden><span id="discLabel"></span><span id="discAmt"></span></div>
       <div class="sum"><span id="sumName">Choose a package</span><b id="sumAmt">₹0</b></div>
       <button class="btn" id="pay" type="button">Pay securely</button>
       <div id="err" role="alert"></div>
@@ -109,14 +118,41 @@ input[type=text],input[type=tel],input[type=email]{width:100%;min-height:48px;bo
   const want = new URLSearchParams(location.search).get('plan');
   (radios.find((r) => r.value === want) || radios[0]).checked = true;
   const plan = () => (radios.find((r) => r.checked) || {}).value;
-  function sum() { const p = PLANS[plan()]; $('sumName').textContent = p[0]; $('sumAmt').textContent = fmt(p[1]); $('pay').textContent = 'Pay ' + fmt(p[1]) + ' securely'; }
-  radios.forEach((r) => r.addEventListener('change', sum)); sum();
+  let applied = null; // { code, discount, final, label }
+  function sum() {
+    const p = PLANS[plan()];
+    const final = applied ? applied.final : p[1];
+    $('sumName').textContent = p[0];
+    $('sumAmt').innerHTML = applied ? `<span class="strike">${fmt(p[1])}</span>${fmt(final)}` : fmt(final);
+    $('discRow').hidden = !applied;
+    if (applied) { $('discLabel').textContent = `Coupon ${applied.code} (${applied.label})`; $('discAmt').textContent = '− ' + fmt(applied.discount); }
+    $('pay').textContent = 'Pay ' + fmt(final) + ' securely';
+  }
+  async function applyCoupon(silent) {
+    const code = $('cpcode').value.trim().toUpperCase();
+    applied = null; sum();
+    if (!code) { $('cpmsg').textContent = ''; return; }
+    $('cpmsg').className = ''; $('cpmsg').textContent = 'Checking…';
+    try {
+      const r = await fetch('/api/buy-coupon?code=' + encodeURIComponent(code) + '&plan=' + plan());
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(j.error || 'This coupon code is not valid.');
+      applied = j; $('cpmsg').className = 'ok'; $('cpmsg').textContent = `✓ ${j.label} applied — you save ${fmt(j.discount)}`;
+    } catch (e) { $('cpmsg').className = 'bad'; $('cpmsg').textContent = e.message; }
+    sum();
+  }
+  $('cpapply').addEventListener('click', () => applyCoupon());
+  $('cpcode').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); applyCoupon(); } });
+  radios.forEach((r) => r.addEventListener('change', () => { if ($('cpcode').value.trim()) applyCoupon(); else sum(); }));
+  const urlCode = new URLSearchParams(location.search).get('coupon');
+  if (urlCode) { $('cpcode').value = urlCode.toUpperCase(); applyCoupon(); }
+  sum();
   const err = (t) => { $('err').textContent = t || ''; };
   const busy = (on, t) => { $('pay').disabled = on; if (on) $('pay').textContent = t; else sum(); };
 
   $('pay').addEventListener('click', async () => {
     err('');
-    const p = { plan: plan(), business: $('biz').value.trim(), name: $('nm').value.trim(), phone: $('ph').value.replace(/\D/g, '').slice(-10), email: $('em').value.trim(), agree: $('ag').checked };
+    const p = { plan: plan(), business: $('biz').value.trim(), name: $('nm').value.trim(), phone: $('ph').value.replace(/\D/g, '').slice(-10), email: $('em').value.trim(), agree: $('ag').checked, coupon: applied ? applied.code : $('cpcode').value.trim() };
     if (p.business.length < 2) return err('Enter your business name.');
     if (p.name.length < 2) return err('Enter your name.');
     if (!/^[6-9]\d{9}$/.test(p.phone)) return err('Enter a valid 10-digit mobile number.');

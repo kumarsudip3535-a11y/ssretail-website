@@ -70,6 +70,24 @@ td.n{text-align:right;white-space:nowrap}
       <details style="margin-top:12px"><summary style="cursor:pointer;color:var(--mute);font-weight:600">Previous invites</summary><div id="invlist" class="hint">Loading…</div></details>
       <details style="margin-top:12px" open><summary style="cursor:pointer;color:var(--mute);font-weight:600">Online purchases</summary><div id="buylist" class="hint">Loading…</div></details>
     </div>
+    <div class="card" id="couponbox">
+      <h2>Coupon codes</h2>
+      <p class="hint" style="margin-top:0">Discount codes for the online checkout (ssretailservices.in/buy). Share a code, or a direct link that applies it automatically.</p>
+      <div class="row">
+        <div><label for="cpc">Code (leave empty to auto-create)</label><input id="cpc" maxlength="20" placeholder="e.g. DIWALI20" style="text-transform:uppercase"></div>
+        <div><label for="cpt">Discount type</label><select id="cpt"><option value="percent">% off</option><option value="flat">₹ off</option></select></div>
+        <div><label for="cpv">Discount</label><input id="cpv" type="number" min="1" inputmode="numeric" placeholder="e.g. 20"></div>
+      </div>
+      <div class="row">
+        <div><label for="cpp">Valid for</label><select id="cpp"><option value="">All packages</option><option value="bot">WhatsApp Bot only</option><option value="combo">Bot + Website only</option><option value="website">Website only</option></select></div>
+        <div><label for="cpm">Max uses (0 = unlimited)</label><input id="cpm" type="number" min="0" inputmode="numeric" value="1"></div>
+        <div><label for="cpd">Expires after (days, 0 = never)</label><input id="cpd" type="number" min="0" inputmode="numeric" value="30"></div>
+      </div>
+      <label for="cpn">Note (only you see this)</label><input id="cpn" maxlength="80" placeholder="e.g. For Dr Sharma, referral">
+      <button class="btn o" id="cpgo" style="margin-top:12px">Create coupon</button>
+      <div id="cpout"></div>
+      <div id="cplist" class="hint" style="margin-top:12px"></div>
+    </div>
     <div id="editor"></div>
     <div class="card" id="recent"></div>
   </section>
@@ -106,7 +124,7 @@ td.n{text-align:right;white-space:nowrap}
       $('login').classList.add('hidden'); $('app').classList.remove('hidden'); $('savebar').classList.remove('hidden');
       $('biz').innerHTML = list.map((b) => `<option value="${b.phone_id}">${esc(b.name)} — ${esc(b.number)}</option>`).join('');
       if (!list.length) { $('editor').innerHTML = '<div class="card">No WhatsApp numbers found yet.</div>'; return; }
-      load(list[0].phone_id); loadInvites(); loadPurchases();
+      load(list[0].phone_id); loadInvites(); loadPurchases(); loadCoupons();
     } catch (e) { $('loginerr').textContent = e.message === 'Wrong admin key' ? 'That key is not correct.' : e.message; }
   }
 
@@ -211,11 +229,43 @@ td.n{text-align:right;white-space:nowrap}
   $('biz').addEventListener('change', (e) => load(e.target.value));
 
   // ---------- invites ----------
+  // ---------- coupons ----------
+  const planName = { bot: 'Bot', combo: 'Bot + Website', website: 'Website' };
+  async function loadCoupons() {
+    try {
+      const j = await api('/api/wa-coupons');
+      $('cplist').innerHTML = j.coupons.length ? '<table><thead><tr><th>Code</th><th>Discount</th><th>Used</th><th></th></tr></thead><tbody>' + j.coupons.map((c) => {
+        const expired = c.expires_at && Date.parse(c.expires_at) < Date.now();
+        const full = c.max_uses && c.uses >= c.max_uses;
+        const state = c.active === false ? 'Off' : expired ? 'Expired' : full ? 'Used up' : 'Active';
+        return `<tr><td><b>${esc(c.code)}</b><br><small>${esc(c.note || '')}${c.plans && c.plans.length ? ' · ' + c.plans.map((p) => planName[p]).join(', ') : ''}</small></td>
+          <td>${c.type === 'percent' ? c.value + '%' : '₹' + c.value}<br><small>${c.expires_at ? 'till ' + new Date(c.expires_at).toLocaleDateString('en-IN') : 'no expiry'}</small></td>
+          <td>${c.uses || 0}${c.max_uses ? ' / ' + c.max_uses : ''}<br><small>${state}</small></td>
+          <td>${state === 'Active' ? `<button class="btn s x" data-off="${esc(c.code)}">Turn off</button>` : ''}</td></tr>`;
+      }).join('') + '</tbody></table>' : 'No coupons yet.';
+    } catch (e) { $('cplist').textContent = e.message; }
+  }
+  $('cplist').addEventListener('click', async (e) => {
+    const b = e.target.closest('[data-off]'); if (!b) return;
+    try { await api('/api/wa-coupons', { method: 'POST', body: JSON.stringify({ code: b.dataset.off, active: false }) }); loadCoupons(); } catch (err) { msg(err.message, 'bad'); }
+  });
+  $('cpgo').addEventListener('click', async () => {
+    try {
+      const body = { code: $('cpc').value.trim(), type: $('cpt').value, value: Number($('cpv').value), plans: $('cpp').value ? [$('cpp').value] : [], max_uses: Number($('cpm').value), days: Number($('cpd').value), note: $('cpn').value.trim() };
+      const j = await api('/api/wa-coupons', { method: 'POST', body: JSON.stringify(body) });
+      const link = 'https://ssretailservices.in/buy?' + (body.plans[0] ? 'plan=' + body.plans[0] + '&' : '') + 'coupon=' + j.code;
+      const text = `Special offer for you 🎉 Use coupon ${j.code} for ${j.type === 'percent' ? j.value + '%' : '₹' + j.value} off our WhatsApp bot / website packages:\n${link}\n– Sudeep, SS Retail Services`;
+      $('cpout').innerHTML = `<p class="hint" style="color:var(--ok);font-weight:600">✓ Coupon ${esc(j.code)} created</p><label>Direct link (coupon applied automatically)</label><input readonly value="${esc(link)}">
+        <a class="btn" style="margin-top:8px;text-decoration:none;background:#25D366;border-color:#25D366;color:#05301f" href="https://wa.me/?text=${encodeURIComponent(text)}" target="_blank" rel="noopener">Send on WhatsApp</a>`;
+      $('cpc').value = ''; $('cpv').value = ''; $('cpn').value = ''; loadCoupons();
+    } catch (e) { $('cpout').innerHTML = `<p class="hint" style="color:var(--bad)">${esc(e.message)}</p>`; }
+  });
+
   async function loadPurchases() {
     try {
       const j = await api('/api/wa-purchases');
       const paid = j.purchases.filter((p) => p.status === 'paid');
-      $('buylist').innerHTML = paid.length ? '<table><tbody>' + paid.map((p) => `<tr><td>${esc(p.business)}<br><small>${esc(p.name)} · +91 ${esc(p.phone)}</small></td><td>${esc(p.plan)}<br><small>${new Date(p.paid_at).toLocaleString('en-IN')}</small></td><td class="n">₹${p.amount}<br><span class="pill paid">paid</span></td></tr>`).join('') + '</tbody></table>' : 'No online purchases yet.';
+      $('buylist').innerHTML = paid.length ? '<table><tbody>' + paid.map((p) => `<tr><td>${esc(p.business)}<br><small>${esc(p.name)} · +91 ${esc(p.phone)}</small></td><td>${esc(p.plan)}<br><small>${new Date(p.paid_at).toLocaleString('en-IN')}</small></td><td class="n">₹${p.amount}${p.coupon ? `<br><small>${esc(p.coupon)} −₹${p.discount}</small>` : ''}<br><span class="pill paid">paid</span></td></tr>`).join('') + '</tbody></table>' : 'No online purchases yet.';
     } catch (e) { $('buylist').textContent = e.message; }
   }
   async function loadInvites() {
