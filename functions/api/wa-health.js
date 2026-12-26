@@ -42,7 +42,9 @@ export async function onRequest({ request, env }) {
       out.connected_numbers = [];
       for (const k of page.keys.slice(0, 20)) {
         const c = JSON.parse((await env.CLIENTS.get(k.name)) || '{}');
-        out.connected_numbers.push({ phone_number_id: c.phone_number_id, number: c.display_phone_number, name: c.verified_name || c.business_name, mode: c.mode, connected: c.onboarded_at, steps: c.steps });
+        let saved = null;
+        try { if (env.DB) saved = ((await env.DB.prepare('SELECT COUNT(*) AS n FROM contacts WHERE phone_id = ?').bind(c.phone_number_id).first()) || {}).n; } catch (e) { /* table may not exist yet */ }
+        out.connected_numbers.push({ phone_number_id: c.phone_number_id, number: c.display_phone_number, name: c.verified_name || c.business_name, mode: c.mode, connected: c.onboarded_at, steps: c.steps, sync: c.sync, saved_contacts: saved });
       }
     } catch (e) { out.clients_error = String(e).slice(0, 200); }
   }
